@@ -187,7 +187,6 @@
   .empty-state .big{font-size:2.2rem;margin-bottom:10px}
   .daily-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   .date-label{font-weight:800;font-size:1.15rem;letter-spacing:-0.01em}
-  .history-nav{display:flex;gap:6px;flex-wrap:wrap}
 
   /* ── PAGINATION ── */
   .pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 4px;flex-wrap:wrap;gap:10px}
@@ -387,6 +386,118 @@
   #theme-toggle:hover{color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow-md)}
   html[data-theme="dark"] #theme-toggle .ic-moon{display:none}
   html[data-theme="light"] #theme-toggle .ic-sun{display:none}
+
+  /* ── BILAN QUOTIDIEN ── */
+  .bl-datenav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .bl-arrow{padding:6px 11px;font-size:0.92rem;line-height:1}
+  .bl-arrow:disabled{opacity:0.35;cursor:not-allowed}
+  .bl-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .bl-kpis .dkpi-value small{font-size:0.82rem;font-weight:700;color:var(--text-muted);letter-spacing:0;margin-left:4px}
+  .bl-kpis .dkpi-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .bl-progress{height:6px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:11px}
+  .bl-progress>i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .bl-chip{display:inline-flex;align-items:center;gap:3px;font-size:0.66rem;font-weight:700;padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bl-chip.up{color:var(--success);background:var(--success-bg)}
+  .bl-chip.down{color:var(--error);background:var(--error-bg)}
+  .bl-chip.flat{color:var(--text-muted);background:var(--surface2)}
+  .bl-chip.new{color:var(--accent2);background:var(--accent-bg)}
+  .bl-chip.warn{color:var(--warning);background:var(--warning-bg)}
+  .bl-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+  .bl-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .bl-note{font-size:0.66rem;color:var(--text-muted);font-weight:500;padding:0 22px 12px;line-height:1.5}
+  .bl-top{padding:6px}
+  .bl-top-row{display:grid;grid-template-columns:26px 64px minmax(0,1fr) 84px minmax(82px,auto);gap:12px;align-items:center;padding:9px 14px;border-radius:10px;cursor:pointer;transition:background .13s;border:none;background:none;width:100%;text-align:left;color:inherit;font-family:inherit}
+  .bl-top-row:hover{background:var(--surface2)}
+  .bl-top-row.r1 .top-rank{color:var(--accent)}
+  .bl-top-row.is-off{opacity:0.55}
+  .bl-top-row:hover .top-title{color:var(--accent2)}
+  .bl-top-delta.zero{color:var(--text-muted);font-weight:600}
+  .bl-top-bar{height:5px;border-radius:99px;background:var(--surface3);margin-top:6px;overflow:hidden}
+  .bl-top-bar>i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .bl-top-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .bl-top-delta{font-size:0.86rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .bl-ctx-wrap{position:relative;height:150px;padding:14px 18px 10px}
+  .bl-sec{font-size:0.62rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:12px 22px 4px}
+  .bl-mv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 16px;margin:0 6px;width:calc(100% - 12px);border:none;background:none;border-radius:10px;cursor:pointer;text-align:left;color:inherit;transition:background .13s}
+  .bl-mv:hover{background:var(--surface2)}
+  .bl-mv-title{font-size:0.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bl-mv-nums{font-size:0.65rem;color:var(--text-muted);font-weight:500;grid-column:1;font-variant-numeric:tabular-nums}
+  .bl-mv-nums b{color:var(--text);font-weight:700}
+  .bl-mv .bl-chip{grid-column:2;grid-row:1 / span 2}
+  .bl-empty{font-size:0.72rem;color:var(--text-muted);font-weight:500;padding:8px 22px 14px}
+  .bl-filters{display:flex;gap:4px;flex-wrap:wrap}
+  .bl-filters .sort-btn span{opacity:0.6;font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+  /* largeurs fixes : la colonne Vidéo prend le reste et tronque son titre */
+  .bl-toolbar{align-items:flex-start}
+  .bl-cmp-group{margin-left:auto}
+  .bl-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.72rem;color:var(--text-muted);font-weight:500}
+  .bl-date,.bl-select{background:var(--surface);border:1px solid var(--border2);color:var(--text);padding:6px 9px;font-size:0.72rem;font-weight:600;border-radius:8px;outline:none;font-family:inherit;max-width:100%}
+  .bl-date:focus,.bl-select:focus{border-color:var(--accent)}
+  html[data-theme="dark"] .bl-date{color-scheme:dark}
+  .bl-rk-ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .bl-rk-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bl-rk-tools .search-input{width:190px;padding:6px 11px}
+  .bl-rk-foot{padding:12px 16px;border-top:1px solid var(--border)}
+  .bl-legend{display:flex;gap:6px 16px;flex-wrap:wrap;padding:0 22px 13px;font-size:0.64rem;color:var(--text-muted);font-weight:500}
+  .bl-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px}
+  .bl-legend i.r{opacity:0.42}
+  .bl-spark{display:block;margin-left:auto;color:var(--text-muted)}
+  .bl-spark.up{color:var(--success)}.bl-spark.down{color:var(--error)}
+  .bl-dim{color:var(--text-dim);font-variant-numeric:tabular-nums;font-weight:500}
+
+  /* ── FICHE VIDÉO ── */
+  .vd-overlay{position:fixed;inset:0;z-index:700;background:rgba(10,12,16,0.5);display:none;justify-content:flex-end}
+  .vd-overlay.open{display:flex;animation:fadeIn .18s both}
+  .vd-panel{width:min(660px,100vw);height:100%;background:var(--bg);border-left:1px solid var(--border);overflow-y:auto;padding:20px 24px 48px;animation:vdIn .28s cubic-bezier(.22,1,.36,1) both}
+  @keyframes vdIn{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+  .vd-close{background:var(--surface);border:1px solid var(--border2);color:var(--text-dim);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:0.8rem;flex-shrink:0}
+  .vd-close:hover{color:var(--text)}
+  .vd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .vd-bar-label{font-size:0.62rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+  .vd-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+  .vd-thumb{width:144px;height:81px;object-fit:cover;border-radius:10px;background:var(--surface3);flex-shrink:0}
+  .vd-title{font-size:0.98rem;font-weight:800;letter-spacing:-0.01em;line-height:1.35}
+  .vd-meta{font-size:0.68rem;color:var(--text-muted);font-weight:500;margin-top:7px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+  .vd-meta .status-dot{display:inline-block;margin-right:5px}
+  .vd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .vd-kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow-sm)}
+  .vd-kpi-l{font-size:0.64rem;color:var(--text-dim);font-weight:600;margin-bottom:7px}
+  .vd-kpi-v{font-size:1.15rem;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .vd-kpi-f{font-size:0.62rem;color:var(--text-muted);font-weight:500;margin-top:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .vd-ctrl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .vd-chart-wrap{position:relative;height:250px;padding:14px 16px 10px}
+  .vd-days{font-size:0.75rem}
+  .vd-day{display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px 16px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  .vd-day:last-child{border-bottom:none}
+  .vd-day.hd{font-size:0.6rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+  .vd-day.sel{background:var(--accent-bg)}
+  .vd-day>div:nth-child(n+2){text-align:right}
+
+  @media(max-width:1080px){
+    .bl-grid{grid-template-columns:1fr}
+    .bl-kpis{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    .bl-kpis{gap:10px;margin-bottom:12px}
+    .bl-grid{gap:12px;margin-bottom:12px}
+    .bl-side{gap:12px}
+    .bl-datenav .btn{width:auto}
+    .bl-rk-spark,.bl-hint{display:none}
+    .bl-top-row{grid-template-columns:20px 52px minmax(0,1fr) auto;gap:9px;padding:8px 8px}
+    .bl-top{padding:4px}
+    .bl-cmp-group{margin-left:0}
+    .bl-select{width:100%}
+    .bl-rk-ctrl{padding:10px 12px}
+    .bl-rk-tools{width:100%}
+    .bl-rk-tools .search-input{flex:1;min-width:0}
+    .bl-rk-tools .perpage-select{flex:1;min-width:0}
+    .bl-top-row .top-thumb{width:52px;height:29px}
+    .bl-datenav{width:100%}
+    .vd-panel{padding:14px 14px 40px;border-left:none}
+    .vd-thumb{width:104px;height:59px}
+    .vd-kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .vd-chart-wrap{height:210px;padding:10px 8px 6px}
+  }
 </style>
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('xt_prefs')||'{}');var h=document.documentElement;h.dataset.theme=p.theme||'dark';h.dataset.accent=p.accent||'rouge';h.dataset.density=p.density||'confort';}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.dataset.accent='rouge';document.documentElement.dataset.density='confort';}})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -407,7 +518,7 @@
     <button class="tab" data-tab="status" onclick="showTab('status',this)" id="tab-status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg> État des vidéos <span id="status-badge" class="nav-badge" style="display:none;"></span></button>
   </nav>
   <div class="side-foot">
-    <div class="sync-chip"><span class="pulse-dot"></span>Scan automatique · toutes les 2 h</div>
+    <div class="sync-chip"><span class="pulse-dot"></span>Scan auto · toutes les 30 min</div>
   </div>
 </aside>
 
@@ -638,85 +749,51 @@
 
   <!-- STATS PANEL -->
   <div class="panel" id="panel-stats">
-    <div class="stats-top">
-      <div class="stat-card"><div class="stat-value" id="stat-total-views">—</div><div class="stat-label">Vues ce jour-là</div></div>
-      <div class="stat-card"><div class="stat-value" id="stat-today-delta">—</div><div class="stat-label">Nouvelles vues</div></div>
-      <div class="stat-card"><div class="stat-value" id="stat-video-count">—</div><div class="stat-label">Vidéos suivies</div></div>
-    </div>
+    <div class="page-head" style="margin-bottom:18px;">
+      <div>
+        <h1 class="page-title" id="today-label">Bilan</h1>
+        <div class="page-sub" id="bilan-sub">Chargement…</div>
+      </div>
+      <div class="bl-datenav">
+        <button class="day-btn bl-arrow" id="bl-prev" onclick="bilanShift(-1)" title="Jour précédent" aria-label="Jour précédent">‹</button>
+        <button class="day-btn" id="qd-before" onclick="bilanGoDay(prevDay(prevDay(todayFR())))">Avant-hier</button>
+        <button class="day-btn" id="qd-yesterday" onclick="bilanGoDay(prevDay(todayFR()))">Hier</button>
+        <button class="day-btn" id="qd-today" onclick="bilanGoDay(todayFR())">Aujourd'hui</button>
+        <button class="day-btn bl-arrow" id="bl-next" onclick="bilanShift(1)" title="Jour suivant" aria-label="Jour suivant">›</button>
 
-    <!-- DATE NAV -->
-    <div class="daily-header">
-      <div class="date-label" id="today-label">Bilan</div>
-      <button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)">↻ Rafraîchir</button>
-    </div>
-
-    <!-- QUICK DATE BUTTONS + CALENDAR -->
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-      <button class="day-btn" id="qd-today" onclick="loadStats(todayFR())">Aujourd'hui</button>
-      <button class="day-btn" id="qd-yesterday" onclick="loadStats(prevDay(todayFR()))">Hier</button>
-      <button class="day-btn" id="qd-before" onclick="loadStats(prevDay(prevDay(todayFR())))">Avant-hier</button>
-
-      <!-- CALENDAR PICKER -->
-      <div style="position:relative;" id="cal-wrap">
-        <button class="day-btn" id="cal-btn" onclick="toggleStatsCal()" style="display:flex;align-items:center;gap:5px;">
-          📅 Choisir une date
-        </button>
-        <div id="stats-cal-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:300;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:260px;box-shadow:0 16px 40px rgba(16,24,40,0.14);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-            <button onclick="calPrevMonth()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:0.9rem;">‹</button>
-            <div id="cal-month-label" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.8rem;"></div>
-            <button onclick="calNextMonth()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:0.9rem;">›</button>
+        <!-- CALENDAR PICKER -->
+        <div style="position:relative;" id="cal-wrap">
+          <button class="day-btn" id="cal-btn" onclick="toggleStatsCal()" style="display:flex;align-items:center;gap:5px;">
+            📅 Choisir une date
+          </button>
+          <div id="stats-cal-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:300;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;min-width:260px;box-shadow:0 16px 40px rgba(16,24,40,0.14);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <button onclick="calPrevMonth()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:0.9rem;">‹</button>
+              <div id="cal-month-label" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.8rem;"></div>
+              <button onclick="calNextMonth()" style="background:transparent;border:1px solid var(--border);color:var(--text-dim);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:0.9rem;">›</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px;">
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">L</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">M</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">M</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">J</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">V</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">S</div>
+              <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">D</div>
+            </div>
+            <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px;">
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">L</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">M</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">M</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">J</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">V</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">S</div>
-            <div style="font-size:0.6rem;color:var(--text-muted);text-align:center;padding:3px;">D</div>
-          </div>
-          <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
         </div>
-      </div>
 
-      <div style="flex:1;text-align:right;">
-        <div class="history-nav" id="history-nav" style="justify-content:flex-end;"></div>
+        <button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)" title="Rafraîchir" aria-label="Rafraîchir">↻</button>
       </div>
     </div>
 
-    <!-- CONTROLS -->
-    <div class="controls-bar" style="margin-bottom:14px;">
-      <div class="ctrl-group">
-        <div class="ctrl-label">Trier par</div>
-        <div class="ctrl-btns">
-          <button class="sort-btn active" id="st-title" onclick="setStatsSort('title',this)">Titre A→Z</button>
-          <button class="sort-btn" id="st-views-desc" onclick="setStatsSort('views-desc',this)">Vues ↓</button>
-          <button class="sort-btn" id="st-views-asc" onclick="setStatsSort('views-asc',this)">Vues ↑</button>
-          <button class="sort-btn" id="st-delta-desc" onclick="setStatsSort('delta-desc',this)">Nouvelles vues ↓</button>
-          <button class="sort-btn" id="st-delta-asc" onclick="setStatsSort('delta-asc',this)">Nouvelles vues ↑</button>
-        </div>
-      </div>
-      <div class="ctrl-group" style="margin-left:auto;">
-        <div class="ctrl-label">Recherche</div>
-        <input class="search-input" id="statsSearch" placeholder="Rechercher une vidéo..." oninput="renderStatsTable()" />
-      </div>
-      <div style="display:flex;align-items:flex-end;gap:8px;">
-        <span style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;align-self:center;">Par page</span>
-        <select class="perpage-select" id="stats-perpage" onchange="statsPage=1;renderStatsTable()">
-          <option value="50" selected>50</option>
-          <option value="100">100</option>
-          <option value="200">200</option>
-          <option value="400">400</option>
-        </select>
-      </div>
-    </div>
+    <!-- Période + comparaison (rendu par renderBilanToolbar) -->
+    <div class="controls-bar bl-toolbar" id="bilan-toolbar"></div>
 
-    <div id="stats-table-container"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
-    <div class="pagination-bar" id="stats-pagination-bar" style="display:none;">
-      <div class="pagination-info" id="stats-pagination-info"></div>
-      <div class="pagination-controls" id="stats-pagination-controls"></div>
-    </div>
+    <!-- KPI + classement complet + graphique + mouvements (rendus par renderBilan) -->
+    <div id="bilan-body"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
   </div>
 
 
@@ -901,6 +978,11 @@
   </div>
 </div>
 
+<!-- FICHE VIDÉO (ouverte par openVideoDetail) -->
+<div class="vd-overlay" id="vd-overlay" onclick="if(event.target===this)closeVideoDetail()">
+  <aside class="vd-panel" id="vd-panel" role="dialog" aria-label="Fiche vidéo"></aside>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -921,9 +1003,8 @@ let videoAddedDate = {};       // video_id -> 'YYYY-MM-DD' (date d'import, depui
 // graphique et des calculs. Partage par les 2 graphiques (dashboard + stats).
 const SPIKE_THRESHOLD = 10000;
 let currentPage = 1;
-let statsSort = 'title';
+let statsSort = 'delta';   // tri du classement du bilan : delta | diff | pct | ref | total | title
 let statsPage = 1;
-let statsDataCache = [];  // [{title, dv, pv, delta, is_deleted}]
 let perPage = 50;
 let filteredVideosCache = [];  // last filtered+sorted list
 
@@ -1084,6 +1165,7 @@ function twApply(p) {
   if (m) m.content = p.theme === 'dark' ? '#0a0b0d' : '#ffffff';
   restyleChart(typeof analyticsChart !== 'undefined' ? analyticsChart : null);
   restyleChart(typeof dashChart !== 'undefined' ? dashChart : null);
+  bilanRestyle();
 }
 function setTweak(k, v) {
   const p = twGet(); p[k] = v;
@@ -1573,7 +1655,7 @@ function renderVideos(videos) {
       </div>
       <a href="${v.url}" target="_blank" rel="noopener">${thumb}</a>
       <div class="video-info">
-        <div class="video-title ${del?'faded':''}" title="${title}">${title}</div>
+        <div class="video-title ${del?'faded':''}" title="${title}" style="cursor:pointer" onclick="openVideoDetail('${v.video_id}')">${title}</div>
         <div class="video-url">${v.url}</div>
       </div>
       <div class="view-count">
@@ -1968,154 +2050,870 @@ function copyErrorReport() {
 // Vérifier le lock au démarrage
 checkLockOnLoad();
 
-// ─── LOAD STATS ───────────────────────────────────────────────────────────────
+// ─── BILAN ───────────────────────────────────────────────────────────────────
+// Le bilan porte sur une PÉRIODE (1 jour par défaut, 7 j, 30 j ou dates libres) qui se
+// termine à selectedDate. Les vidéos y sont classées par nouvelles vues (décroissant),
+// puis comparées à une RÉFÉRENCE au choix : leur rythme habituel (moyenne des 7 jours
+// avant la période), la période précédente, le même jour 7 jours avant, ou une autre date.
+// Règles de comptage identiques au reste de l'app : vidéo présente J et J-1, pic
+// > SPIKE_THRESHOLD écarté, vidéo importée non comptée le jour d'import + tampon.
+// Tout vient de statsCache, complété à la demande par ensureDays().
+let bilan = null;            // résultat de computeBilan() pour la période affichée
+let bilanReq = 0;            // anti-course : seul le dernier chargement s'affiche
+let bilanMode = 'day';       // 'day' | '7' | '30' | 'custom'
+let bilanDays = 1;           // longueur de la période, en jours
+let bilanCmp = 'avg';        // 'avg' | 'prev' | 'week' | 'custom'
+let bilanCmpDate = null;     // fin de la période de comparaison quand bilanCmp = 'custom'
+let bilanFilter = 'active';
+let bilanSortDir = -1;
+let bilanQuery = '';
+let bilanPP = 25;
+let bilanCtxChart = null;
+const BILAN_MAX_DAYS = 92;   // période personnalisée : 3 mois au plus (1 requête par jour)
+const daysEmpty = new Set(); // dates sans aucun snapshot (évite de les redemander)
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function num(n) { return Math.round(n).toLocaleString('fr-FR'); }
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().split('T')[0];
+}
+function nextDay(dateStr) { return addDays(dateStr, 1); }
+function dayDiff(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function dateRange(a, b) { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; }
+function d5(d) { return fmtDate(d).slice(0, 5); }
+function ytThumb(id) { return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; }
+function pctTxt(p) {
+  if (p === null || p === undefined) return '';
+  if (p >= 1000) return '×' + Math.round(p / 100 + 1);
+  return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
+}
+
+// Snapshot complet d'UNE date -> { video_id: view_count }. Filtre recorded_at=eq.
+// (jamais de tri/offset sur toute la table, cf. reloadStatsCache) et pagination par
+// 1000 : PostgREST plafonne chaque réponse à 1000 lignes, même avec un limit plus grand.
+async function fetchDay(d) {
+  const out = {}; let offset = 0; const pageSize = 1000;
+  while (true) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/stats_history?select=video_id,view_count&recorded_at=eq.${d}&order=video_id.asc&limit=${pageSize}&offset=${offset}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!r.ok) throw new Error(`Supabase HTTP ${r.status} (${d})`);
+    const batch = await r.json();
+    batch.forEach(s => { out[s.video_id] = s.view_count; });
+    if (batch.length < pageSize) break;
+    offset += pageSize;
+  }
+  return out;
+}
+// Charge dans statsCache les dates manquantes (ou celles de `force`, ex. aujourd'hui
+// dont le snapshot évolue toutes les 30 min). Vagues de 8 requêtes en parallèle.
+async function ensureDays(dates, force = [], onProgress) {
+  const need = dates.filter(d => force.includes(d) || (!(d in statsCache) && !daysEmpty.has(d)));
+  for (let i = 0; i < need.length; i += 8) {
+    const wave = need.slice(i, i + 8);
+    const res = await Promise.all(wave.map(fetchDay));
+    wave.forEach((d, k) => {
+      if (Object.keys(res[k]).length) { statsCache[d] = res[k]; daysEmpty.delete(d); }
+      else { delete statsCache[d]; daysEmpty.add(d); }
+    });
+    if (onProgress) onProgress(Math.min(i + 8, need.length), need.length);
+  }
+}
+
+// Période affichée + référence de comparaison, avec leurs libellés.
+function bilanPeriod() {
+  const n = bilanDays, end = selectedDate, start = addDays(end, 1 - n);
+  let cmp = bilanCmp, refEnd = null;
+  if (cmp === 'week' && n > 1) cmp = 'prev';
+  if (cmp === 'custom' && !bilanCmpDate) cmp = n === 1 ? 'avg' : 'prev';
+  if (cmp === 'prev') refEnd = addDays(start, -1);
+  else if (cmp === 'week') refEnd = addDays(end, -7);
+  else if (cmp === 'custom') refEnd = bilanCmpDate < start ? bilanCmpDate : addDays(start, -1);
+  const ref = refEnd ? { start: addDays(refEnd, 1 - n), end: refEnd } : null;
+  let vs, col;   // vs : après « vs » ; col : libellé court dans les lignes
+  if (cmp === 'avg') { vs = 'la moyenne 7 j'; col = n === 1 ? "d'habitude" : "rythme d'avant"; }
+  else if (cmp === 'prev') { vs = n === 1 ? 'la veille' : `les ${n} jours précédents`; col = n === 1 ? 'la veille' : `${n} j préc.`; }
+  else if (n === 1) { vs = `le ${fmtDate(refEnd)}`; col = `le ${d5(refEnd)}`; }
+  else { vs = `la période du ${d5(ref.start)} au ${d5(ref.end)}`; col = `${d5(ref.start)}–${d5(ref.end)}`; }
+  return {
+    n, start, end, cmp, ref, vs, col, isToday: n === 1 && end === todayFR(),
+    title: n === 1 ? `Bilan du ${fmtDate(end)}` : `Bilan du ${d5(start)} au ${fmtDate(end)}`,
+    word: n === 1 ? 'du jour' : 'de la période'
+  };
+}
+// 1er jour de la fenêtre affichée (graphique + mini-courbes) : au moins 14 jours, toute
+// la période, et la référence quand elle est proche.
+function bilanWinStart(p) {
+  let ws = addDays(p.end, -13);
+  if (p.start < ws) ws = p.start;
+  if (p.cmp === 'avg') { const a = addDays(p.start, -7); if (a < ws) ws = a; }
+  if (p.ref && p.ref.start < ws && dayDiff(p.ref.start, p.end) <= 2 * BILAN_MAX_DAYS) ws = p.ref.start;
+  return ws;
+}
+function bilanNeeded(p) {
+  const set = new Set();
+  const add = (a, b) => dateRange(a, b).forEach(d => set.add(d));
+  add(addDays(bilanWinStart(p), -1), p.end);              // fenêtre + snapshot de base
+  add(addDays(p.start, -8), addDays(p.start, -1));        // rythme habituel (7 j avant)
+  if (p.ref) add(addDays(p.ref.start, -1), p.ref.end);    // référence
+  return [...set].filter(d => !statsMinDate || d >= statsMinDate).sort();
+}
+
 async function loadStats(dateStr) {
-  selectedDate = dateStr || todayFR();
+  const today = todayFR();
+  selectedDate = dateStr && dateStr <= today ? dateStr : today;
+  // Plusieurs jours : jours COMPLETS uniquement (la journée en cours fausserait la comparaison)
+  if (bilanDays > 1 && selectedDate >= today) selectedDate = prevDay(today);
   statsPage = 1;
-  await buildHistoryNav();
-  document.getElementById('today-label').textContent = `Bilan du ${fmtDate(selectedDate)}`;
-  document.getElementById('stats-table-container').innerHTML = '<div class="loading"><div class="spinner"></div> Chargement...</div>';
+  const req = ++bilanReq;
+  const sub = document.getElementById('bilan-sub');
+  const paint = () => {
+    const p = bilanPeriod();
+    document.getElementById('today-label').textContent = p.title;
+    renderBilanToolbar(p);
+    bilanNavState();
+    return p;
+  };
+  paint();
+  sub.textContent = 'Chargement…';
+  document.getElementById('bilan-body').innerHTML = '<div class="loading"><div class="spinner"></div> Chargement...</div>';
 
-  const prev = prevDay(selectedDate);
-  const [dayStats, prevStats, videos] = await Promise.all([
-    sbGetAll('stats_history', `recorded_at=eq.${selectedDate}`),
-    sbGetAll('stats_history', `recorded_at=eq.${prev}`),
-    sbGetAll('videos', 'order=added_at.desc')
-  ]);
-  const dm={}, pm={};
-  dayStats.forEach(s=>dm[s.video_id]=s.view_count);
-  prevStats.forEach(s=>pm[s.video_id]=s.view_count);
+  try {
+    await buildHistoryNav();                 // borne basse (1 requête légère, une seule fois)
+    if (req !== bilanReq) return;
+    if (statsMinDate && selectedDate < statsMinDate) selectedDate = statsMinDate;
+    const p = paint();
+    const days = bilanNeeded(p);
+    const fresh = [today, prevDay(today)].filter(x => days.includes(x));
+    const [vids] = await Promise.all([
+      allVideos.length ? allVideos : sbGetAll('videos', 'order=added_at.desc'),
+      ensureDays(days, fresh, (done, total) => {
+        if (req === bilanReq && total > 16) sub.textContent = `Chargement… ${done}/${total} jours`;
+      })
+    ]);
+    if (req !== bilanReq) return;
+    bilan = computeBilan(p, vids);
+    renderBilan();
+  } catch (e) {
+    if (req !== bilanReq) return;
+    sub.textContent = 'Erreur de chargement';
+    document.getElementById('bilan-body').innerHTML = `<div class="empty-state"><div class="big">⚠️</div>Impossible de charger le bilan : ${esc(e.message)}<br><br><button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)">Réessayer</button></div>`;
+  }
+}
 
-  let totalViews=0, totalDelta=0;
-  statsDataCache = videos.map(v => {
-    const dv=dm[v.video_id]||0, pv=pm[v.video_id]||0, delta=dv-pv;
-    totalViews+=dv; if(delta>0) totalDelta+=delta;
-    return { title:v.title||v.url, dv, pv, delta, is_deleted:v.is_deleted };
+// ── Commandes : période, comparaison, navigation ──
+function renderBilanToolbar(p) {
+  const yest = prevDay(todayFR());
+  const min = statsMinDate ? ` min="${statsMinDate}"` : '';
+  const modes = [['day', 'Jour'], ['7', '7 jours'], ['30', '30 jours'], ['custom', 'Personnalisée']];
+  const cmps = p.n === 1
+    ? [['avg', 'Son rythme habituel (moyenne 7 j)'], ['prev', 'La veille'], ['week', 'Le même jour, 7 jours avant'], ['custom', 'Une autre date…']]
+    : [['prev', `Les ${p.n} jours précédents`], ['avg', "Le rythme d'avant (moyenne 7 j)"], ['custom', 'Une autre période…']];
+  document.getElementById('bilan-toolbar').innerHTML = `
+    <div class="ctrl-group">
+      <div class="ctrl-label">Période</div>
+      <div class="ctrl-btns">${modes.map(([k, l]) => `<button class="sort-btn ${k === bilanMode ? 'active' : ''}" onclick="setBilanMode('${k}')">${l}</button>`).join('')}</div>
+    </div>
+    ${bilanMode === 'custom' ? `<div class="ctrl-group">
+      <div class="ctrl-label">Du … au (jours complets)</div>
+      <div class="bl-range">
+        <input type="date" class="bl-date" id="bl-from" value="${p.start}"${min} max="${yest}" onchange="setBilanRange()" aria-label="Début de période">
+        <span>→</span>
+        <input type="date" class="bl-date" id="bl-to" value="${p.end}"${min} max="${yest}" onchange="setBilanRange()" aria-label="Fin de période">
+      </div>
+    </div>` : ''}
+    <div class="ctrl-group bl-cmp-group">
+      <div class="ctrl-label">Comparer à</div>
+      <div class="bl-range">
+        <select class="perpage-select bl-select" id="bl-cmp" onchange="setBilanCmp(this.value)" aria-label="Comparer à">
+          ${cmps.map(([k, l]) => `<option value="${k}" ${k === p.cmp ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+        ${p.cmp === 'custom' ? `${p.n > 1 ? '<span>se terminant le</span>' : ''}<input type="date" class="bl-date" id="bl-cmp-date" value="${p.ref.end}"${min} max="${addDays(p.start, -1)}" onchange="setBilanCmpDate(this.value)" aria-label="Date de comparaison">` : ''}
+      </div>
+    </div>`;
+}
+function setBilanMode(m) {
+  const wasDay = bilanDays === 1;
+  bilanMode = m;
+  if (m === 'day') bilanDays = 1;
+  else if (m === '7') bilanDays = 7;
+  else if (m === '30') bilanDays = 30;
+  else if (bilanDays === 1) bilanDays = 7;
+  if (wasDay !== (bilanDays === 1)) bilanCmp = bilanDays === 1 ? 'avg' : 'prev';
+  loadStats(selectedDate);
+}
+function setBilanRange() {
+  let a = document.getElementById('bl-from').value, b = document.getElementById('bl-to').value;
+  if (!a || !b || a < '2000-01-01' || b < '2000-01-01') return;   // saisie en cours
+  if (a > b) [a, b] = [b, a];
+  const yest = prevDay(todayFR());
+  if (b > yest) b = yest;
+  if (a > b) a = b;
+  if (dayDiff(a, b) + 1 > BILAN_MAX_DAYS) {
+    a = addDays(b, 1 - BILAN_MAX_DAYS);
+    toast(`Période limitée à ${BILAN_MAX_DAYS} jours`, 'warning');
+  }
+  const wasDay = bilanDays === 1;
+  bilanDays = dayDiff(a, b) + 1;
+  if (wasDay !== (bilanDays === 1)) bilanCmp = bilanDays === 1 ? 'avg' : 'prev';
+  loadStats(b);
+}
+function setBilanCmp(v) {
+  if (v === 'custom' && !bilanCmpDate) {
+    const p = bilanPeriod();
+    bilanCmpDate = p.ref ? p.ref.end : addDays(p.start, -7);
+  }
+  bilanCmp = v;
+  loadStats(selectedDate);
+}
+function setBilanCmpDate(v) {
+  if (!v || v < '2000-01-01') return;
+  bilanCmpDate = v;
+  loadStats(selectedDate);
+}
+// Ouvre le bilan d'UN jour (raccourcis Aujourd'hui/Hier, clic sur une barre du graphique)
+function bilanGoDay(d) {
+  if (bilanDays !== 1) { bilanDays = 1; bilanCmp = 'avg'; }
+  bilanMode = 'day';
+  loadStats(d);
+}
+function bilanShift(n) {
+  loadStats(addDays(selectedDate, n * bilanDays));
+}
+function bilanNavState() {
+  const today = todayFR(), yesterday = prevDay(today), one = bilanDays === 1;
+  document.getElementById('qd-today').classList.toggle('active', one && selectedDate === today);
+  document.getElementById('qd-yesterday').classList.toggle('active', one && selectedDate === yesterday);
+  document.getElementById('qd-before').classList.toggle('active', one && selectedDate === prevDay(yesterday));
+  const prev = document.getElementById('bl-prev'), next = document.getElementById('bl-next');
+  next.disabled = selectedDate >= (one ? today : yesterday);
+  prev.disabled = !!statsMinDate && addDays(selectedDate, 1 - bilanDays) <= statsMinDate;
+  prev.title = one ? 'Jour précédent' : 'Période précédente';
+  next.title = one ? 'Jour suivant' : 'Période suivante';
+  prev.setAttribute('aria-label', prev.title); next.setAttribute('aria-label', next.title);
+}
+
+function computeBilan(p, vids) {
+  const N = p.n;
+  const win = dateRange(bilanWinStart(p), p.end);                            // jours affichés
+  const perDays = dateRange(p.start, p.end);
+  const refDays = p.ref ? dateRange(p.ref.start, p.ref.end) : [];
+  const baseDays = dateRange(addDays(p.start, -7), addDays(p.start, -1));    // rythme habituel
+  const all = [...new Set([...win, ...refDays, ...baseDays])];
+  // Un jour n'est mesurable que si son snapshot ET celui de la veille existent
+  const pair = {}, dayTot = {};
+  all.forEach(d => {
+    const pd = prevDay(d), c = statsCache[d], q = statsCache[pd];
+    pair[d] = c && q ? [c, q, pd] : null; dayTot[d] = 0;
   });
+  const endSnap = statsCache[p.end] || null;
+  const lookback = [...win].reverse(); lookback.push(prevDay(win[0]));
+  const rows = [];
 
-  animateValue(document.getElementById('stat-total-views'), totalViews);
-  if (totalDelta>0) animateValue(document.getElementById('stat-today-delta'), totalDelta, '+'); else document.getElementById('stat-today-delta').textContent = '—';
-  animateValue(document.getElementById('stat-video-count'), videos.length, '', true);
+  for (const v of vids) {
+    const id = v.video_id;
+    const imp = v.added_at ? v.added_at.slice(0, 10) : null;
+    const g = {};   // g[jour] = nouvelles vues ; null = non mesurable ; -1 = pic écarté
+    for (const d of all) {
+      const pr = pair[d]; let x = null;
+      if (pr && id in pr[0] && id in pr[1] && !(imp && imp >= pr[2])) {   // jour d'import + tampon
+        const k = pr[0][id] - pr[1][id];
+        x = k > SPIKE_THRESHOLD ? -1 : k > 0 ? k : 0;
+        if (x > 0) dayTot[d] += x;
+      }
+      g[d] = x;
+    }
+    const agg = ds => {
+      let s = 0, k = 0, sp = false;
+      for (const d of ds) { const x = g[d]; if (x === -1) sp = true; else if (x !== null) { s += x; k++; } }
+      return { s, k, sp };
+    };
+    const cur = agg(perDays), base = agg(baseDays), rf = p.ref ? agg(refDays) : null;
+    let total = null;
+    for (const d of lookback) { const s = statsCache[d]; if (s && id in s) { total = s[id]; break; } }
+    const avg7 = base.k >= 3 ? base.s / base.k : null;
+    rows.push({
+      id, title: v.yt?.title || v.title || v.url, url: v.url,
+      deleted: !!(v.isDeleted ?? v.is_deleted),
+      isNew: !!(imp && imp >= prevDay(p.start)), spike: cur.sp,
+      present: !!(endSnap && id in endSnap), mDays: cur.k, measured: cur.k > 0, delta: cur.s, total,
+      avg7,
+      // rythme de référence, en vues/jour (null = pas assez de jours mesurés)
+      refAvg: p.cmp === 'avg' ? avg7 : (rf.k >= Math.ceil(N / 2) ? rf.s / rf.k : null),
+      spark: win.map(d => g[d] === -1 ? null : g[d]),
+      added: imp, published: v.yt?.publishedAt || v.published_at || null,
+      trend: null, pct: null, expected: null, diff: null, share: 0, rank: null
+    });
+  }
 
-  renderStatsTable();
+  const sumDays = ds => { let t = 0, k = 0; ds.forEach(d => { if (pair[d]) { t += dayTot[d]; k++; } }); return k ? { t, k } : null; };
+  const cur = sumDays(perDays), base = sumDays(baseDays), rf = p.ref ? sumDays(refDays) : null;
+  const total = cur ? cur.t : 0;
+  const avg7Total = base ? base.t / base.k : null;
+  const refTotal = p.cmp === 'avg' ? (avg7Total === null ? null : avg7Total * N) : (rf ? rf.t * N / rf.k : null);
+  const yd = prevDay(p.end);
+  const yTotal = pair[yd] ? dayTot[yd] : null;
+  // Journée en cours : le snapshot est partiel, donc comparer une vidéo à une journée
+  // COMPLÈTE la ferait toujours paraître en baisse. On ramène sa référence à
+  // l'avancement de la journée (vues du jour / référence de la chaîne) : la tendance
+  // dit alors si la vidéo fait mieux ou moins bien que le reste de la chaîne.
+  const norm = p.isToday && refTotal > 0 ? total / refTotal : 1;
+
+  for (const r of rows) {
+    r.share = total > 0 ? r.delta / total : 0;
+    if (r.isNew) { r.trend = 'new'; continue; }
+    if (r.spike) { r.trend = 'spike'; continue; }
+    if (r.refAvg === null) { r.trend = r.delta > 0 ? 'new' : null; continue; }
+    if (!r.present) { if (r.refAvg >= 10) { r.trend = 'lost'; r.diff = r.delta - r.refAvg * N; } continue; }
+    if (!r.measured) continue;
+    r.expected = r.refAvg * r.mDays * norm;
+    r.diff = r.delta - r.expected;
+    r.pct = r.expected >= 1 ? Math.round((r.delta / r.expected - 1) * 100) : null;
+    const thr = Math.max(10 * Math.sqrt(r.mDays), r.expected * 0.25);
+    if (r.refAvg >= 20 && r.delta === 0 && (!p.isToday || norm >= 0.4)) r.trend = 'stopped';
+    else if (r.diff >= thr) r.trend = 'up';
+    else if (-r.diff >= thr) r.trend = 'down';
+    else r.trend = 'flat';
+  }
+
+  const ranked = rows.filter(r => r.delta > 0).sort((a, b) => b.delta - a.delta);
+  ranked.forEach((r, i) => { r.rank = i + 1; });
+  const sumTop = n => ranked.slice(0, n).reduce((a, r) => a + r.delta, 0);
+  const inRef = d => p.ref ? (d >= p.ref.start && d <= p.ref.end) : (d >= baseDays[0] && d < p.start);
+  return {
+    p, date: p.end, isToday: p.isToday, n: N, rows, ranked, total, refTotal, yTotal, avg7Total, norm,
+    scanned: endSnap ? Object.keys(endSnap).length : 0,
+    views: rows.reduce((a, r) => a + (r.total || 0), 0),
+    online: rows.filter(r => !r.deleted).length,
+    top1: total > 0 ? sumTop(1) / total : 0, top5: total > 0 ? sumTop(5) / total : 0,
+    up: rows.filter(r => r.trend === 'up').sort((a, b) => b.diff - a.diff),
+    down: rows.filter(r => r.trend === 'down' || r.trend === 'stopped').sort((a, b) => a.diff - b.diff),
+    lost: rows.filter(r => r.trend === 'lost').sort((a, b) => b.refAvg - a.refAvg),
+    stopped: rows.filter(r => r.trend === 'stopped').sort((a, b) => b.refAvg - a.refAvg),
+    spikes: rows.filter(r => r.spike), imported: rows.filter(r => r.isNew),
+    ctxDates: win, ctxValues: win.map(d => pair[d] ? dayTot[d] : null),
+    ctxKind: win.map(d => d >= p.start ? 'p' : inRef(d) ? 'r' : '')
+  };
 }
 
-function setStatsSort(s, btn) {
-  statsSort = s;
-  statsPage = 1;
-  document.querySelectorAll('#panel-stats .sort-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderStatsTable();
+function trendChip(r) {
+  switch (r.trend) {
+    case 'up':      return `<span class="bl-chip up">▲ ${r.pct === null ? '+' + num(r.diff) : pctTxt(r.pct)}</span>`;
+    case 'down':    return `<span class="bl-chip down">▼ ${pctTxt(r.pct)}</span>`;
+    case 'stopped': return `<span class="bl-chip down">À l'arrêt</span>`;
+    case 'lost':    return `<span class="bl-chip warn">Plus mesurée</span>`;
+    case 'spike':   return `<span class="bl-chip warn">Pic écarté</span>`;
+    case 'new':     return `<span class="bl-chip new">${r.isNew ? 'Importée' : 'Récente'}</span>`;
+    // écart en % affiché seulement s'il est parlant : sur une petite vidéo, +60 % = quelques vues
+    case 'flat':    return `<span class="bl-chip flat" title="Proche de sa référence">${r.pct !== null && Math.abs(r.pct) < 25 ? pctTxt(r.pct) : '≈'}</span>`;
+    default:        return `<span class="delta-zero">—</span>`;
+  }
 }
-
-function goToStatsPage(p) {
-  statsPage = p;
-  renderStatsTable();
-  smoothTop('stats-table-container');
+// Niveau de référence d'une vidéo, tel qu'affiché dans les lignes (« d'habitude ~120/j »,
+// « la veille : +118 », « 7 j préc. : +840 »).
+function refTxt(r, p) {
+  if (r.refAvg === null) return '';
+  return p.cmp === 'avg' ? `${p.col} ~${num(r.refAvg)}/j` : `${p.col} : +${num(r.refAvg * p.n)}`;
 }
-
-function renderStatsTable() {
-  const q = (document.getElementById('statsSearch')?.value||'').toLowerCase();
-  const pp = parseInt(document.getElementById('stats-perpage')?.value||50);
-
-  // Filter
-  let rows = statsDataCache.filter(r => r.title.toLowerCase().includes(q));
-
-  // Sort
-  rows = [...rows].sort((a,b)=>{
-    if (statsSort==='title') return a.title.localeCompare(b.title, 'fr', {sensitivity:'base'});
-    if (statsSort==='views-desc') return b.dv - a.dv;
-    if (statsSort==='views-asc') return a.dv - b.dv;
-    if (statsSort==='delta-desc') return b.delta - a.delta;
-    if (statsSort==='delta-asc') return a.delta - b.delta;
-    return 0;
+// Mini-courbe des nouvelles vues/jour (null = trou). Journée en cours : on s'arrête
+// à la veille, le point du jour (partiel) ferait croire à une chute.
+function sparkSVG(vals, cls) {
+  const w = 84, h = 24, n = vals.length;
+  const max = Math.max(1, ...vals.map(v => v || 0));
+  const X = i => 2 + (i / Math.max(1, n - 1)) * (w - 4), Y = v => h - 3 - (v / max) * (h - 6);
+  let path = '', pen = false, last = null;
+  vals.forEach((v, i) => {
+    if (v === null) { pen = false; return; }
+    path += (pen ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1);
+    pen = true; last = [X(i), Y(v)];
   });
+  if (!last) return '';
+  return `<svg class="bl-spark ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="currentColor"/></svg>`;
+}
+function thumbImg(id, cls) {
+  return `<img class="${cls}" loading="lazy" alt="" src="${ytThumb(id)}" onerror="this.style.visibility='hidden'">`;
+}
 
-  const total = rows.length;
-  const totalPages = Math.max(1, Math.ceil(total / pp));
-  if (statsPage > totalPages) statsPage = totalPages;
-  const start = (statsPage-1)*pp, end = Math.min(start+pp, total);
-  const pageRows = rows.slice(start, end);
+const BILAN_SORTS = [
+  ['delta', 'Nouvelles vues'], ['diff', 'Écart en vues'], ['pct', 'Évolution en %'],
+  ['ref', 'Niveau de référence'], ['total', 'Vues totales'], ['title', 'Titre']
+];
 
-  const container = document.getElementById('stats-table-container');
-  if (!total) {
-    container.innerHTML = `<div class="empty-state"><div class="big">📊</div>Aucune vidéo trouvée.</div>`;
-    document.getElementById('stats-pagination-bar').style.display = 'none';
+function renderBilan() {
+  const b = bilan, p = b.p, N = p.n;
+  const sub = document.getElementById('bilan-sub');
+  if (N === 1) {
+    const weekday = new Date(p.end + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' });
+    const hour = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+    sub.textContent = weekday.charAt(0).toUpperCase() + weekday.slice(1)
+      + (b.isToday ? ` · journée en cours (${hour}, heure de Paris)` : ' · journée complète')
+      + ` · ${num(b.scanned)} vidéos mesurées · ${fmt(b.views)} vues cumulées`;
+  } else {
+    sub.textContent = `${N} jours complets · ${num(b.scanned)} vidéos mesurées le ${d5(p.end)} · ${fmt(b.views)} vues cumulées`;
+  }
+
+  if (!b.scanned) {
+    document.getElementById('bilan-body').innerHTML = `<div class="empty-state"><div class="big">📭</div>Aucun snapshot enregistré pour le ${fmtDate(p.end)}.</div>`;
     return;
   }
 
-  const tbody = pageRows.map(r => {
-    const dHtml = r.delta>0 ? `<span class="delta-pos">+${fmt(r.delta)}</span>`
-      : r.delta<0 ? `<span class="delta-neg">${fmt(r.delta)}</span>`
-      : `<span class="delta-zero">—</span>`;
-    const tag = r.is_deleted ? ` <span style="color:var(--error);font-size:0.62rem">⚠</span>` : '';
-    const rowStyle = r.is_deleted ? 'opacity:0.6;' : '';
-    return `<tr style="${rowStyle}">
-      <td style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.title}${tag}</td>
-      <td style="text-align:right;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;">${fmt(r.dv)}</td>
-      <td style="text-align:right">${dHtml}</td>
-    </tr>`;
+  // ── KPI ──
+  const chip = v => v === null ? '' : `<span class="bl-chip ${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${pctTxt(v)}</span>`;
+  const vsR = b.refTotal > 0 ? Math.round((b.total / b.refTotal - 1) * 100) : null;
+  let k1foot, k2;
+  if (b.isToday) {
+    const prog = b.refTotal > 0 ? Math.round(b.total / b.refTotal * 100) : null;
+    k1foot = b.yTotal !== null ? `hier, journée complète : +${num(b.yTotal)}` : 'journée en cours';
+    k2 = `<div class="dkpi-label">Avancement vs ${p.vs}</div>
+      <div class="dkpi-value">${prog === null ? '—' : prog + ' %'}</div>
+      <div class="bl-progress"><i style="width:${Math.min(100, prog || 0)}%"></i></div>
+      <div class="dkpi-foot">${b.refTotal === null ? 'pas de mesure sur la référence' : `${p.vs}, journée complète : +${num(b.refTotal)}`}</div>`;
+  } else {
+    if (N > 1) k1foot = `soit ~${num(b.total / N)} par jour`;
+    else if (p.cmp === 'prev' || b.yTotal === null) k1foot = 'journée complète';
+    else k1foot = `${chip(b.yTotal > 0 ? Math.round((b.total / b.yTotal - 1) * 100) : null)} vs la veille (+${num(b.yTotal)})`;
+    k2 = `<div class="dkpi-label">Évolution vs ${p.vs}</div>
+      <div class="dkpi-value" style="color:var(--${vsR > 0 ? 'success' : vsR < 0 ? 'error' : 'text'})">${vsR === null ? '—' : pctTxt(vsR)}</div>
+      <div class="dkpi-foot">${b.refTotal === null ? 'pas de mesure sur la référence' : `${p.vs} : +${num(b.refTotal)}`}</div>`;
+  }
+  const kpis = `<div class="bl-kpis">
+    <div class="dkpi"><div class="dkpi-label">Nouvelles vues</div><div class="dkpi-value c-today">+${num(b.total)}</div><div class="dkpi-foot">${k1foot}</div></div>
+    <div class="dkpi">${k2}</div>
+    <div class="dkpi"><div class="dkpi-label">Vidéos actives</div><div class="dkpi-value">${num(b.ranked.length)}<small>/ ${num(b.online)}</small></div><div class="dkpi-foot">ont gagné au moins une vue ${N === 1 ? 'ce jour' : 'sur la période'}</div></div>
+    <div class="dkpi"><div class="dkpi-label">Concentration</div><div class="dkpi-value">${Math.round(b.top5 * 100)} %</div><div class="dkpi-foot">des vues viennent du top 5 · la n°1 pèse ${Math.round(b.top1 * 100)} %</div></div>
+  </div>`;
+
+  // ── Mouvements ──
+  const mv = r => `<button class="bl-mv" onclick="openVideoDetail('${r.id}')">
+      <span class="bl-mv-title" title="${esc(r.title)}">${esc(r.title)}</span>
+      <span class="bl-mv-nums">${refTxt(r, p)} → <b>${r.present || r.delta > 0 ? '+' + num(r.delta) : 'non mesurée'}</b></span>
+      ${trendChip(r)}
+    </button>`;
+  const upHtml = b.up.slice(0, 5).map(mv).join('') || '<div class="bl-empty">Aucune vidéo nettement au-dessus de sa référence.</div>';
+  const downHtml = b.down.slice(0, 5).map(mv).join('') || '<div class="bl-empty">Aucune vidéo nettement en dessous de sa référence.</div>';
+
+  // ── À surveiller ──
+  const alerts = [], pl = n => n > 1 ? 's' : '';
+  b.lost.slice(0, 4).forEach(r => alerts.push(mv(r)));
+  b.stopped.filter(r => !b.down.slice(0, 5).includes(r)).slice(0, 3).forEach(r => alerts.push(mv(r)));
+  if (b.spikes.length) alerts.push(`<div class="bl-empty">${b.spikes.length} vidéo${pl(b.spikes.length)} avec un pic écarté du total (bond de plus de ${num(SPIKE_THRESHOLD)} vues en un jour).</div>`);
+  if (b.imported.length) alerts.push(`<div class="bl-empty">${b.imported.length} vidéo${pl(b.imported.length)} importée${pl(b.imported.length)} ${N === 1 ? 'ce jour ou la veille' : 'pendant la période'} : comptée${pl(b.imported.length)} à partir du surlendemain de l'import.</div>`);
+  const alertCard = alerts.length ? `<div class="card">
+      <div class="card-head"><div class="card-title">À surveiller</div></div>
+      ${b.lost.length ? `<div class="bl-note" style="padding-top:10px;padding-bottom:2px;">« Plus mesurée » = absente du snapshot du ${d5(p.end)} (supprimée de YouTube ou retirée du suivi).</div>` : ''}
+      <div style="padding:6px 0 8px;">${alerts.join('')}</div>
+    </div>` : '';
+
+  const hasRefBars = b.ctxKind.includes('r');
+  const note = b.isToday
+    ? `Journée en cours : la référence de chaque vidéo (${p.vs}) est ramenée à l'avancement de la journée. La tendance dit si la vidéo fait mieux ou moins bien que le reste de la chaîne.`
+    : p.cmp === 'avg' ? `Chaque vidéo est comparée à sa propre moyenne des 7 jours qui précèdent ${N === 1 ? 'ce jour' : 'la période'}.`
+    : `Chaque vidéo est comparée à ses propres vues sur ${p.vs}.`;
+
+  document.getElementById('bilan-body').innerHTML = kpis + `<div class="bl-grid">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Classement ${p.word}</div><span class="link-btn bl-hint" style="cursor:default">cliquer une vidéo pour voir son évolution</span></div>
+      <div class="bl-rk-ctrl">
+        <div class="ctrl-btns bl-filters" id="bilan-filters"></div>
+        <div class="bl-rk-tools">
+          <input class="search-input" id="statsSearch" placeholder="Rechercher une vidéo..." value="${esc(bilanQuery)}" oninput="bilanQuery=this.value;statsPage=1;renderStatsTable()" />
+          <select class="perpage-select" id="bilan-sort" onchange="setStatsSort(this.value)" aria-label="Trier par" title="Trier par">
+            ${BILAN_SORTS.map(([k, l]) => `<option value="${k}" ${k === statsSort ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+          <button class="day-btn bl-arrow" id="bilan-dir" onclick="flipStatsSort()" aria-label="Inverser l'ordre"></button>
+        </div>
+      </div>
+      <div class="bl-top" id="stats-table-container"></div>
+      <div class="pagination-bar bl-rk-foot" id="stats-pagination-bar">
+        <div class="pagination-info" id="stats-pagination-info"></div>
+        <div class="pagination-controls" id="stats-pagination-controls"></div>
+        <select class="perpage-select" id="stats-perpage" onchange="bilanPP=+this.value;statsPage=1;renderStatsTable()" aria-label="Vidéos par page">
+          ${[25, 50, 100, 200].map(n => `<option value="${n}" ${n === bilanPP ? 'selected' : ''}>${n} par page</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="bl-side">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Nouvelles vues · ${b.ctxDates.length} jours</div><span class="link-btn bl-hint" style="cursor:default">cliquer un jour pour l'ouvrir</span></div>
+        <div class="bl-ctx-wrap"><canvas id="bilan-ctx-chart"></canvas></div>
+        <div class="bl-legend"><span><i></i>${N === 1 ? 'jour affiché' : 'période affichée'}</span>${hasRefBars ? `<span><i class="r"></i>référence (${p.cmp === 'avg' ? 'moyenne 7 j' : p.col})</span>` : ''}</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Mouvements vs ${p.vs}</div></div>
+        <div class="bl-sec">En accélération</div>${upHtml}
+        <div class="bl-sec">En perte de vitesse</div>${downHtml}
+        <div class="bl-note" style="padding-top:10px;">${note}</div>
+      </div>
+      ${alertCard}
+    </div>
+  </div>`;
+
+  renderBilanContext();
+  renderBilanFilters();
+  renderStatsTable();
+}
+
+function renderBilanContext() {
+  const cv = document.getElementById('bilan-ctx-chart');
+  if (!cv || !bilan) return;
+  if (bilanCtxChart) { bilanCtxChart.destroy(); bilanCtxChart = null; }
+  const b = bilan, last = b.ctxDates.length - 1, today = todayFR();
+  const isCur = i => b.n === 1 && i === last;   // le jour déjà affiché n'est pas cliquable
+  bilanCtxChart = new Chart(cv.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: b.ctxDates.map(d5),
+      datasets: [{
+        data: b.ctxValues, borderRadius: b.ctxDates.length > 40 ? 2 : 5, maxBarThickness: 22,
+        backgroundColor: b.ctxKind.map((k, i) => k === 'p' ? (b.ctxDates[i] === today ? accentRgba(0.6) : themeAccent()) : k === 'r' ? accentRgba(0.42) : accentRgba(0.16))
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+      onClick: (e, els) => { if (els.length && !isCur(els[0].index)) bilanGoDay(b.ctxDates[els[0].index]); },
+      onHover: (e, els) => { e.native.target.style.cursor = els.length && !isCur(els[0].index) ? 'pointer' : 'default'; },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: CT().tip, borderColor: CT().tipBorder, borderWidth: 1, titleColor: CT().tipTitle, bodyColor: CT().tipBody,
+          padding: 10, cornerRadius: 10, displayColors: false,
+          callbacks: {
+            title: items => fmtDate(b.ctxDates[items[0].dataIndex]),
+            label: c => c.raw === null ? 'Pas de mesure' : '+' + num(c.raw) + ' nouvelles vues' + (b.ctxDates[c.dataIndex] === today ? ' (journée en cours)' : '')
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: CT().tick, font: { family: 'Plus Jakarta Sans', size: 9 }, maxRotation: 0, autoSkipPadding: 8 } },
+        y: { grid: { color: CT().grid }, border: { display: false }, ticks: { color: CT().tick, font: { family: 'Plus Jakarta Sans', size: 9 }, callback: v => fmt(v), maxTicksLimit: 4 }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+// ── Classement complet ──
+const BILAN_FILTERS = [
+  ['active',  'Actives',    r => r.delta > 0],
+  ['up',      'En hausse',  r => r.trend === 'up'],
+  ['down',    'En baisse',  r => r.trend === 'down' || r.trend === 'stopped' || r.trend === 'lost'],
+  ['new',     'Nouvelles',  r => r.trend === 'new'],
+  ['all',     'Toutes',     () => true],
+  ['deleted', 'Supprimées', r => r.deleted]
+];
+function renderBilanFilters() {
+  document.getElementById('bilan-filters').innerHTML = BILAN_FILTERS.map(([k, label, fn]) =>
+    `<button class="sort-btn ${k === bilanFilter ? 'active' : ''}" onclick="setBilanFilter('${k}')">${label}<span>${num(bilan.rows.filter(fn).length)}</span></button>`
+  ).join('');
+}
+function setBilanFilter(k) {
+  bilanFilter = k; statsPage = 1;
+  renderBilanFilters();
+  renderStatsTable();
+}
+function setStatsSort(s) {
+  statsSort = s; bilanSortDir = s === 'title' ? 1 : -1;
+  statsPage = 1;
+  renderStatsTable();
+}
+function flipStatsSort() {
+  bilanSortDir = -bilanSortDir; statsPage = 1;
+  renderStatsTable();
+}
+function goToStatsPage(p) {
+  statsPage = p;
+  renderStatsTable();
+  smoothTop('bilan-filters');
+}
+
+function renderStatsTable() {
+  const container = document.getElementById('stats-table-container');
+  if (!bilan || !bilan.scanned || !container) return;
+  const b = bilan, p = b.p;
+  const q = bilanQuery.trim().toLowerCase();
+  const keep = BILAN_FILTERS.find(f => f[0] === bilanFilter)[2];
+
+  let rows = b.rows.filter(r => keep(r) && (!q || r.title.toLowerCase().includes(q)));
+  const val = { delta: r => r.delta, diff: r => r.diff, pct: r => r.pct, ref: r => r.refAvg, total: r => r.total }[statsSort];
+  rows.sort((x, y) => {
+    if (statsSort === 'title') return bilanSortDir * x.title.localeCompare(y.title, 'fr', { sensitivity: 'base' });
+    const a = val(x), c = val(y);
+    if (a === null || c === null) return (a === null) - (c === null) || y.delta - x.delta;   // sans valeur : toujours en bas
+    return bilanSortDir * (a - c) || y.delta - x.delta;
+  });
+
+  const dir = document.getElementById('bilan-dir');
+  dir.textContent = bilanSortDir < 0 ? '↓' : '↑';
+  dir.title = statsSort === 'title' ? (bilanSortDir > 0 ? 'A → Z' : 'Z → A') : (bilanSortDir < 0 ? 'Du plus grand au plus petit' : 'Du plus petit au plus grand');
+
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / bilanPP));
+  if (statsPage > totalPages) statsPage = totalPages;
+  const start = (statsPage - 1) * bilanPP, end = Math.min(start + bilanPP, total);
+  const pbar = document.getElementById('stats-pagination-bar');
+  if (!total) {
+    container.innerHTML = `<div class="empty-state" style="padding:34px 10px;">Aucune vidéo dans ce filtre.</div>`;
+    pbar.style.display = 'none';
+    return;
+  }
+
+  const maxD = b.ranked.length ? b.ranked[0].delta : 1;
+  container.innerHTML = rows.slice(start, end).map(r => {
+    const spark = sparkSVG(b.isToday ? r.spark.slice(0, -1) : r.spark, r.trend === 'up' ? 'up' : (r.trend === 'down' || r.trend === 'stopped') ? 'down' : '');
+    const share = r.delta > 0 ? `${(r.share * 100).toFixed(1).replace('.', ',')} % des vues ${p.word}` : 'Aucune nouvelle vue';
+    const ref = refTxt(r, p);
+    return `<button class="bl-top-row ${r.rank === 1 ? 'r1' : ''} ${r.deleted ? 'is-off' : ''}" onclick="openVideoDetail('${r.id}')">
+      <div class="top-rank">${r.rank || '·'}</div>
+      ${thumbImg(r.id, 'top-thumb')}
+      <div style="min-width:0">
+        <div class="top-title" title="${esc(r.title)}">${esc(r.title)}</div>
+        <div class="bl-top-bar"><i style="width:${r.delta > 0 ? Math.max(2, r.delta / maxD * 100).toFixed(1) : 0}%"></i></div>
+        <div class="top-total">${r.deleted ? 'Supprimée · ' : ''}${share}${ref ? ' · ' + ref : ''}</div>
+      </div>
+      <div class="bl-rk-spark">${spark}</div>
+      <div class="bl-top-right"><div class="bl-top-delta ${r.delta > 0 ? '' : 'zero'}">${r.delta > 0 ? '+' + num(r.delta) : '0'}</div>${trendChip(r)}</div>
+    </button>`;
   }).join('');
 
-  container.innerHTML = `<table class="summary-table">
-    <thead><tr>
-      <th>Vidéo <span style="color:var(--text-muted);font-weight:400">(${total} résultats)</span></th>
-      <th style="text-align:right;cursor:pointer;" onclick="setStatsSort('views-desc',document.getElementById('st-views-desc'))">Vues ${statsSort==='views-desc'?'↓':statsSort==='views-asc'?'↑':'↕'}</th>
-      <th style="text-align:right;cursor:pointer;" onclick="setStatsSort('delta-desc',document.getElementById('st-delta-desc'))">Nouvelles vues ${statsSort==='delta-desc'?'↓':statsSort==='delta-asc'?'↑':'↕'}</th>
-    </tr></thead>
-    <tbody>${tbody}</tbody>
-  </table>`;
-
-  // Pagination
-  const pbar = document.getElementById('stats-pagination-bar');
-  const pinfo = document.getElementById('stats-pagination-info');
-  const pcontrols = document.getElementById('stats-pagination-controls');
-  pbar.style.display = total > pp ? 'flex' : 'none';
-  pinfo.textContent = `${start+1}–${end} sur ${total}`;
-
-  let btns = `<button class="page-btn" ${statsPage===1?'disabled':''} onclick="goToStatsPage(${statsPage-1})">‹</button>`;
-  for (const p of buildPageRange(statsPage, totalPages)) {
-    if (p==='...') btns += `<span class="page-ellipsis">…</span>`;
-    else btns += `<button class="page-btn ${p===statsPage?'active':''}" onclick="goToStatsPage(${p})">${p}</button>`;
+  pbar.style.display = total > 25 ? 'flex' : 'none';
+  document.getElementById('stats-pagination-info').textContent = `${start + 1}–${end} sur ${num(total)}`;
+  let btns = `<button class="page-btn" ${statsPage === 1 ? 'disabled' : ''} onclick="goToStatsPage(${statsPage - 1})">‹</button>`;
+  for (const pg of buildPageRange(statsPage, totalPages)) {
+    if (pg === '...') btns += `<span class="page-ellipsis">…</span>`;
+    else btns += `<button class="page-btn ${pg === statsPage ? 'active' : ''}" onclick="goToStatsPage(${pg})">${pg}</button>`;
   }
-  btns += `<button class="page-btn" ${statsPage===totalPages?'disabled':''} onclick="goToStatsPage(${statsPage+1})">›</button>`;
-  pcontrols.innerHTML = btns;
+  btns += `<button class="page-btn" ${statsPage === totalPages ? 'disabled' : ''} onclick="goToStatsPage(${statsPage + 1})">›</button>`;
+  document.getElementById('stats-pagination-controls').innerHTML = totalPages > 1 ? btns : '';
+}
+
+// ─── FICHE VIDÉO ─────────────────────────────────────────────────────────────
+// Historique complet d'UNE vidéo : filtre video_id=eq. (index (video_id, recorded_at)),
+// quelques centaines de lignes au plus.
+let vd = null;               // { info, series } de la fiche ouverte
+let vdChart = null;
+let vdRange = 30;            // 30 | 90 | 0 (tout)
+let vdMode = 'delta';        // 'delta' | 'total'
+
+async function fetchVideoHistory(id) {
+  const out = []; let offset = 0; const pageSize = 1000;
+  while (true) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/stats_history?select=view_count,recorded_at&video_id=eq.${id}&order=recorded_at.asc&limit=${pageSize}&offset=${offset}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!r.ok) throw new Error(`Supabase HTTP ${r.status}`);
+    const batch = await r.json();
+    out.push(...batch);
+    if (batch.length < pageSize) break;
+    offset += pageSize;
+  }
+  return out;
+}
+// Série continue jour par jour : [{ d, total, delta, est }]. Le 1er snapshot sert de
+// base (delta null). Un trou de plusieurs jours est réparti à parts égales (est=true).
+// Un bond > SPIKE_THRESHOLD/jour est écarté (delta null), comme dans les graphes.
+function buildVideoSeries(hist) {
+  const out = [];
+  hist.forEach((h, i) => {
+    if (i === 0) { out.push({ d: h.recorded_at, total: h.view_count, delta: null, est: false }); return; }
+    const p = hist[i - 1];
+    const gap = Math.max(1, Math.round((Date.parse(h.recorded_at) - Date.parse(p.recorded_at)) / 86400000));
+    const g = h.view_count - p.view_count;
+    const per = g > SPIKE_THRESHOLD * gap ? null : Math.max(0, g) / gap;
+    let d = nextDay(p.recorded_at), k = 1;
+    while (d < h.recorded_at) {
+      out.push({ d, total: per === null ? null : Math.round(p.view_count + per * k), delta: per === null ? null : Math.round(per), est: true });
+      d = nextDay(d); k++;
+    }
+    out.push({ d: h.recorded_at, total: h.view_count, delta: per === null ? null : Math.round(per), est: gap > 1 });
+  });
+  return out;
+}
+
+async function openVideoDetail(id) {
+  const v = allVideos.find(x => x.video_id === id);
+  const r = bilan ? bilan.rows.find(x => x.id === id) : null;
+  vd = {
+    series: null,
+    info: {
+      id,
+      title: v?.yt?.title || v?.title || r?.title || id,
+      url: v?.url || r?.url || `https://www.youtube.com/watch?v=${id}`,
+      deleted: v ? !!(v.isDeleted ?? v.is_deleted) : !!r?.deleted,
+      added: v?.added_at ? v.added_at.slice(0, 10) : r?.added || null,
+      published: v?.yt?.publishedAt || v?.published_at || r?.published || null
+    }
+  };
+  document.getElementById('vd-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderVideoDetail();
+  try {
+    const hist = await fetchVideoHistory(id);
+    if (!vd || vd.info.id !== id) return;
+    vd.series = buildVideoSeries(hist);
+  } catch (e) {
+    if (!vd || vd.info.id !== id) return;
+    vd.error = e.message;
+  }
+  renderVideoDetail();
+}
+function closeVideoDetail() {
+  document.getElementById('vd-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if (vdChart) { vdChart.destroy(); vdChart = null; }
+  vd = null;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && vd) closeVideoDetail(); });
+
+// Jour(s) du bilan affiché, pour les mettre en évidence dans la fiche
+function vdInPeriod(d) { return !!bilan && d >= bilan.p.start && d <= bilan.p.end; }
+
+function renderVideoDetail() {
+  const i = vd.info, s = vd.series, today = todayFR();
+  const head = `<div class="vd-bar"><div class="vd-bar-label">Fiche vidéo</div><button class="vd-close" onclick="closeVideoDetail()" aria-label="Fermer">✕</button></div>
+    <div class="vd-head">
+      ${thumbImg(i.id, 'vd-thumb')}
+      <div style="min-width:0">
+        <div class="vd-title">${esc(i.title)}</div>
+        <div class="vd-meta">
+          <span><span class="status-dot ${i.deleted ? 'deleted' : 'online'}"></span>${i.deleted ? 'Supprimée de YouTube' : 'En ligne'}</span>
+          ${i.published ? `<span>Publiée le ${fmtDate(i.published)}</span>` : ''}
+          ${i.added ? `<span>Suivie depuis le ${fmtDate(i.added)}</span>` : ''}
+          <a href="${esc(i.url)}" target="_blank" rel="noopener">Voir sur YouTube ↗</a>
+        </div>
+      </div>
+    </div>`;
+  const panel = document.getElementById('vd-panel');
+  if (vd.error) { panel.innerHTML = head + `<div class="empty-state"><div class="big">⚠️</div>Historique indisponible : ${esc(vd.error)}</div>`; return; }
+  if (!s) { panel.innerHTML = head + '<div class="loading"><div class="spinner"></div> Chargement de l\'historique…</div>'; return; }
+  if (!s.length) { panel.innerHTML = head + '<div class="empty-state"><div class="big">📭</div>Aucun snapshot enregistré pour cette vidéo.</div>'; return; }
+
+  const sum = a => a.reduce((t, p) => t + (p.delta || 0), 0);
+  const full = s.filter(p => p.d !== today);                      // jours complets uniquement
+  const last = s[s.length - 1], first = s[0];
+  const l7 = sum(full.slice(-7)), p7 = sum(full.slice(-14, -7));
+  const d30 = full.slice(-30), l30 = sum(d30), n30 = d30.filter(p => p.delta !== null).length;
+  const best = full.reduce((m, p) => p.delta !== null && (!m || p.delta > m.delta) ? p : m, null);
+  const P = bilan ? bilan.p : null;
+  const row = bilan ? bilan.rows.find(x => x.id === i.id) : null;
+  // vues sur la période du bilan : la valeur du classement si elle existe, sinon la série
+  const inSel = s.filter(p => vdInPeriod(p.d) && p.delta !== null);
+  const selVal = row && row.measured ? row.delta : inSel.length ? sum(inSel) : null;
+  const selLabel = !P ? 'Jour affiché' : P.n === 1 ? `Le ${d5(P.end)}${P.isToday ? ' (en cours)' : ''}` : `Du ${d5(P.start)} au ${d5(P.end)}`;
+  const cmpTxt = row && ['up', 'down', 'flat', 'stopped'].includes(row.trend) ? ` ${trendChip(row)} vs ${P.vs}` : '';
+  const selFoot = row && row.rank ? `n°${row.rank} ${P.word} · ${(row.share * 100).toFixed(1).replace('.', ',')} % des vues${cmpTxt}` : 'hors classement';
+  const t7 = p7 > 0 && full.length >= 14 ? Math.round((l7 / p7 - 1) * 100) : null;
+  const kpi = (l, v, f) => `<div class="vd-kpi"><div class="vd-kpi-l">${l}</div><div class="vd-kpi-v">${v}</div><div class="vd-kpi-f">${f}</div></div>`;
+
+  panel.innerHTML = head + `<div class="vd-kpis">
+      ${kpi('Vues totales', num(last.total), `+${num(last.total - first.total)} depuis le début du suivi`)}
+      ${kpi(selLabel, selVal !== null ? '+' + num(selVal) : '—', selFoot)}
+      ${kpi('7 derniers jours', '+' + num(l7), t7 === null ? 'jours complets' : `<span class="bl-chip ${t7 > 0 ? 'up' : t7 < 0 ? 'down' : 'flat'}">${t7 > 0 ? '▲' : t7 < 0 ? '▼' : ''} ${pctTxt(t7)}</span> vs les 7 précédents`)}
+      ${kpi('30 derniers jours', '+' + num(l30), `sur ${n30} jour${n30 > 1 ? 's' : ''} mesuré${n30 > 1 ? 's' : ''}`)}
+      ${kpi('Moyenne / jour', n30 ? '~' + num(l30 / n30) : '—', 'sur les 30 derniers jours')}
+      ${kpi('Meilleur jour', best ? '+' + num(best.delta) : '—', best ? 'le ' + fmtDate(best.d) : '')}
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="vd-ctrl">
+        <div class="ctrl-btns">
+          ${[[30, '30 jours'], [90, '3 mois'], [0, 'Tout']].map(([n, l]) => `<button class="sort-btn ${vdRange === n ? 'active' : ''}" onclick="vdRange=${n};renderVideoDetail()">${l}</button>`).join('')}
+        </div>
+        <div class="ctrl-btns">
+          <button class="sort-btn ${vdMode === 'delta' ? 'active' : ''}" onclick="vdMode='delta';renderVideoDetail()">Nouvelles vues/jour</button>
+          <button class="sort-btn ${vdMode === 'total' ? 'active' : ''}" onclick="vdMode='total';renderVideoDetail()">Vues cumulées</button>
+        </div>
+      </div>
+      <div class="vd-chart-wrap"><canvas id="vd-chart"></canvas></div>
+    </div>
+    <div class="card vd-days">
+      <div class="vd-day hd"><div>Jour</div><div>Nouvelles vues</div><div>Vues totales</div></div>
+      ${s.slice(-14).reverse().map(p => `<div class="vd-day ${vdInPeriod(p.d) ? 'sel' : ''}">
+        <div style="font-weight:600">${fmtDate(p.d)}${p.d === today ? ' <span style="color:var(--text-muted);font-weight:500">(en cours)</span>' : ''}</div>
+        <div>${p.delta === null ? '<span class="delta-zero">' + (p === first ? 'base' : 'pic écarté') + '</span>' : p.delta > 0 ? `<span class="delta-pos">${p.est ? '~' : '+'}${num(p.delta)}</span>` : '<span class="delta-zero">0</span>'}</div>
+        <div class="bl-dim">${p.total === null ? '—' : num(p.total)}</div>
+      </div>`).join('')}
+    </div>`;
+  renderVideoChart();
+}
+
+function renderVideoChart() {
+  const cv = document.getElementById('vd-chart');
+  if (!cv || !vd || !vd.series) return;
+  if (vdChart) { vdChart.destroy(); vdChart = null; }
+  const today = todayFR();
+  const pts = vdRange ? vd.series.slice(-vdRange) : vd.series;
+  const isDelta = vdMode === 'delta', bars = isDelta && pts.length <= 92;
+  const ctx = cv.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 240);
+  grad.addColorStop(0, accentRgba(0.16)); grad.addColorStop(1, accentRgba(0));
+  vdChart = new Chart(ctx, {
+    type: bars ? 'bar' : 'line',
+    data: {
+      labels: pts.map(p => d5(p.d)),
+      datasets: [{
+        data: pts.map(p => isDelta ? p.delta : p.total),
+        borderColor: themeAccent(), borderWidth: bars ? 0 : 2.5, borderRadius: 5, maxBarThickness: 22,
+        backgroundColor: bars
+          ? pts.map(p => p.d === today ? accentRgba(0.3) : vdInPeriod(p.d) ? themeAccent() : accentRgba(0.45))
+          : grad,
+        fill: !bars, tension: 0.35, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 16,
+        pointHoverBackgroundColor: themeAccent(), pointBorderColor: '#ffffff', pointBorderWidth: 1.5, spanGaps: !isDelta
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500, easing: 'easeOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: CT().tip, borderColor: CT().tipBorder, borderWidth: 1, titleColor: CT().tipTitle, bodyColor: CT().tipBody,
+          padding: 10, cornerRadius: 10, displayColors: false,
+          callbacks: {
+            title: items => fmtDate(pts[items[0].dataIndex].d) + (pts[items[0].dataIndex].d === today ? ' (en cours)' : ''),
+            label: c => c.raw === null ? 'Pas de mesure' : isDelta ? '+' + num(c.raw) + ' nouvelles vues' : num(c.raw) + ' vues au total'
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: CT().tick, font: { family: 'Plus Jakarta Sans', size: 10 }, maxRotation: 0, autoSkipPadding: 10 } },
+        y: { grid: { color: CT().grid }, border: { display: false }, ticks: { color: CT().tick, font: { family: 'Plus Jakarta Sans', size: 10 }, callback: v => fmt(v) }, beginAtZero: isDelta }
+      }
+    }
+  });
+}
+// Changement de thème / couleur d'accent : les couleurs sont figées à la création.
+function bilanRestyle() {
+  if (bilanCtxChart) renderBilanContext();
+  if (vdChart) renderVideoChart();
 }
 
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth(); // 0-based
 let statsAvailableDates = new Set();
+let statsMinDate = null;   // date du tout premier snapshot (borne basse de la navigation)
 
 async function buildHistoryNav() {
   // statsAvailableDates sert UNIQUEMENT à surligner les jours du calendrier.
   // Charger tout stats_history (~150k lignes triées, pagination offset) pour en
   // extraire les dates distinctes bloquait le Bilan en "Chargement…" à l'infini
-  // (timeout Supabase). On récupère juste la date du 1er snapshot (1 requête légère)
-  // puis on marque tous les jours jusqu'à aujourd'hui comme disponibles.
-  const today = todayFR();
+  // (timeout Supabase). On récupère juste la date du 1er snapshot (1 requête légère,
+  // une seule fois) puis on marque tous les jours jusqu'à aujourd'hui comme disponibles.
+  if (!statsMinDate) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/stats_history?select=recorded_at&order=recorded_at.asc&limit=1`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      const rows = await r.json();
+      if (Array.isArray(rows) && rows.length) statsMinDate = rows[0].recorded_at;
+    } catch (e) { /* surlignage calendrier seulement — non bloquant */ }
+  }
   statsAvailableDates = new Set();
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/stats_history?select=recorded_at&order=recorded_at.asc&limit=1`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    });
-    const rows = await r.json();
-    if (Array.isArray(rows) && rows.length) {
-      const minDate = rows[0].recorded_at;
-      let d = today;
-      while (d >= minDate) { statsAvailableDates.add(d); d = prevDay(d); }
-    }
-  } catch (e) { /* surlignage calendrier seulement — non bloquant */ }
-
-  // Update quick buttons active state
-  const yesterday = prevDay(today);
-  const beforeYesterday = prevDay(yesterday);
-  document.getElementById('qd-today').classList.toggle('active', selectedDate===today);
-  document.getElementById('qd-yesterday').classList.toggle('active', selectedDate===yesterday);
-  document.getElementById('qd-before').classList.toggle('active', selectedDate===beforeYesterday);
-
-  // Hide history-nav (we replaced it with quick buttons)
-  const nav = document.getElementById('history-nav');
-  nav.innerHTML = '';
+  if (statsMinDate) {
+    let d = todayFR();
+    while (d >= statsMinDate) { statsAvailableDates.add(d); d = prevDay(d); }
+  }
 }
 
 function toggleStatsCal() {
@@ -2555,20 +3353,13 @@ async function reloadStatsCache() {
   // vagues de 8 requêtes en parallèle
   for (let i = 0; i < dates.length; i += 8) {
     const wave = dates.slice(i, i + 8);
-    const results = await Promise.all(wave.map(async (dt) => {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/stats_history?select=video_id,view_count&recorded_at=eq.${dt}&limit=3000`, {
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      });
-      if (!r.ok) throw new Error(`Supabase HTTP ${r.status} (${dt})`);
-      return { dt, rows: await r.json() };
-    }));
-    for (const { dt, rows } of results) {
-      if (rows && rows.length) {
-        statsCache[dt] = {};
-        for (const s of rows) { statsCache[dt][s.video_id] = s.view_count; loaded++; }
-        dateSet.add(dt);
-      }
-    }
+    // fetchDay pagine par 1000 : au-delà de 1000 vidéos mesurées par jour, une
+    // requête unique serait tronquée en silence par PostgREST.
+    const results = await Promise.all(wave.map(fetchDay));
+    wave.forEach((dt, k) => {
+      const n = Object.keys(results[k]).length;
+      if (n) { statsCache[dt] = results[k]; dateSet.add(dt); loaded += n; }
+    });
   }
 
   allHistoryDates = [...dateSet].sort((a, b) => b.localeCompare(a));

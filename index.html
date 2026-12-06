@@ -438,6 +438,7 @@
   .bl-rk-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .bl-rk-tools .search-input{width:190px;padding:6px 11px}
   .bl-rk-foot{padding:12px 16px;border-top:1px solid var(--border)}
+  .bl-noanim *{animation:none!important}
   .bl-legend{display:flex;gap:6px 16px;flex-wrap:wrap;padding:0 22px 13px;font-size:0.64rem;color:var(--text-muted);font-weight:500}
   .bl-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px}
   .bl-legend i.r{opacity:0.42}
@@ -785,7 +786,7 @@
           </div>
         </div>
 
-        <button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)" title="Rafraîchir" aria-label="Rafraîchir">↻</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate, true)" title="Recharger les données depuis la base" aria-label="Rafraîchir">↻</button>
       </div>
     </div>
 
@@ -1051,6 +1052,13 @@ async function sbGetAll(table, params='') {
     if (batch.length < pageSize) break;
     offset += pageSize;
   }
+  return out;
+}
+// Applique fn à chaque élément avec au plus `limit` appels en cours (ordre conservé).
+async function pMap(items, fn, limit) {
+  const out = new Array(items.length); let i = 0;
+  const worker = async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return out;
 }
 async function sbPost(table, body) {
@@ -1543,6 +1551,11 @@ function buildPageRange(current, total) {
 
 // ─── LOAD VIDEOS ─────────────────────────────────────────────────────────────
 async function loadVideos() {
+  // Snapshots du jour et de la veille : toujours relus, en parallèle du reste.
+  const today = todayFR();
+  const yesterday = prevDay(today);
+  const daysP = ensureDays([today, yesterday], { force: [today, yesterday] });
+  daysP.catch(() => {});   // l'erreur éventuelle est relevée plus bas, au await
   const videos = await sbGetAll('videos', 'order=added_at.desc');
   allVideos = videos || [];
   // Registre des dates d'import : sert a NE PAS compter les vues d'une video le jour
@@ -1552,12 +1565,11 @@ async function loadVideos() {
   allVideos.forEach(v => { if (v.added_at) videoAddedDate[v.video_id] = v.added_at.slice(0, 10); });
 
   // Fetch YT stats
+  // Lots de 50 vidéos, 9 appels en parallèle (à la suite, ~30 appels = plusieurs secondes)
   const ytMap = {};
-  if (allVideos.length) {
-    for (let i=0; i<allVideos.length; i+=50) {
-      Object.assign(ytMap, await fetchYTStats(allVideos.slice(i,i+50).map(v=>v.video_id)));
-    }
-  }
+  const ytBatches = [];
+  for (let i=0; i<allVideos.length; i+=50) ytBatches.push(allVideos.slice(i,i+50).map(v=>v.video_id));
+  (await pMap(ytBatches, fetchYTStats, 9)).forEach(m => Object.assign(ytMap, m));
 
   for (const v of allVideos) {
     v.yt = ytMap[v.video_id] || null;
@@ -1572,15 +1584,8 @@ async function loadVideos() {
     }
   }
 
-  // Load only today + yesterday for header stats (fast)
-  const today = todayFR();
-  const yesterday = prevDay(today);
-  const [ts, ys] = await Promise.all([
-    sbGetAll('stats_history', `select=video_id,view_count&recorded_at=eq.${today}`),
-    sbGetAll('stats_history', `select=video_id,view_count&recorded_at=eq.${yesterday}`)
-  ]);
-  statsCache[today] = {}; ts.forEach(s => statsCache[today][s.video_id] = s.view_count);
-  statsCache[yesterday] = {}; ys.forEach(s => statsCache[yesterday][s.video_id] = s.view_count);
+  // Today + yesterday for header stats (lancés en tête de fonction)
+  await daysP;
   if (!allHistoryDates.includes(today)) allHistoryDates.unshift(today);
   if (!allHistoryDates.includes(yesterday)) allHistoryDates.push(yesterday);
 
@@ -2070,7 +2075,6 @@ let bilanQuery = '';
 let bilanPP = 25;
 let bilanCtxChart = null;
 const BILAN_MAX_DAYS = 92;   // période personnalisée : 3 mois au plus (1 requête par jour)
-const daysEmpty = new Set(); // dates sans aucun snapshot (évite de les redemander)
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2085,7 +2089,7 @@ function nextDay(dateStr) { return addDays(dateStr, 1); }
 function dayDiff(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
 function dateRange(a, b) { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; }
 function d5(d) { return fmtDate(d).slice(0, 5); }
-function ytThumb(id) { return `https://i.ytimg.com/vi/${id}/mqdefault.jpg`; }
+function ytThumb(id, small) { return `https://i.ytimg.com/vi/${id}/${small ? 'default' : 'mqdefault'}.jpg`; }
 function pctTxt(p) {
   if (p === null || p === undefined) return '';
   if (p >= 1000) return '×' + Math.round(p / 100 + 1);
@@ -2109,19 +2113,90 @@ async function fetchDay(d) {
   }
   return out;
 }
-// Charge dans statsCache les dates manquantes (ou celles de `force`, ex. aujourd'hui
-// dont le snapshot évolue toutes les 30 min). Vagues de 8 requêtes en parallèle.
-async function ensureDays(dates, force = [], onProgress) {
-  const need = dates.filter(d => force.includes(d) || (!(d in statsCache) && !daysEmpty.has(d)));
-  for (let i = 0; i < need.length; i += 8) {
-    const wave = need.slice(i, i + 8);
-    const res = await Promise.all(wave.map(fetchDay));
-    wave.forEach((d, k) => {
-      if (Object.keys(res[k]).length) { statsCache[d] = res[k]; daysEmpty.delete(d); }
-      else { delete statsCache[d]; daysEmpty.add(d); }
-    });
-    if (onProgress) onProgress(Math.min(i + 8, need.length), need.length);
+// ── Cache des snapshots journaliers ──
+// Un jour PASSÉ ne change plus (le scan n'écrit que la date du jour) : il est gardé en
+// mémoire pour la session et dans IndexedDB entre deux visites (7 jours). Le jour en
+// cours (et la veille pendant les 3 h qui suivent minuit) est relu au plus toutes les
+// 5 minutes. Tous les écrans (Vue d'ensemble, Bilans, Statistiques) passent par ici.
+const dayMeta = {};          // date -> { at: ms du chargement, final: bool }
+const dayInflight = {};      // date -> promesse du chargement en cours (pas de doublon)
+const DAY_FRESH_MS = 5 * 60 * 1000;
+const DAY_KEEP_MS = 7 * 24 * 3600 * 1000;
+function dayIsFinal(d, now = Date.now()) {
+  return new Date(now - 3 * 3600e3).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }) > d;
+}
+function dayStale(d, now = Date.now()) {
+  const m = dayMeta[d];
+  return !m || (!m.final && now - m.at > DAY_FRESH_MS);
+}
+function daySet(d, data, at, final) {
+  if (data && Object.keys(data).length) statsCache[d] = data; else delete statsCache[d];
+  dayMeta[d] = { at, final };
+}
+let dayDbP = null;
+function dayDb() {
+  if (!dayDbP) dayDbP = new Promise(res => {
+    try {
+      const rq = indexedDB.open('xt-days', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('days');
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = rq.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return dayDbP;
+}
+async function dayDbGet(dates) {
+  const db = await dayDb(), out = {};
+  if (!db || !dates.length) return out;
+  return new Promise(res => {
+    try {
+      const tx = db.transaction('days', 'readonly'), st = tx.objectStore('days');
+      dates.forEach(d => { const rq = st.get(d); rq.onsuccess = () => { if (rq.result) out[d] = rq.result; }; });
+      tx.oncomplete = () => res(out);
+      tx.onerror = tx.onabort = () => res(out);
+    } catch (e) { res(out); }
+  });
+}
+async function dayDbPut(d, rec) {
+  const db = await dayDb();
+  if (!db) return;
+  try { db.transaction('days', 'readwrite').objectStore('days').put(rec, d); } catch (e) { /* cache seulement */ }
+}
+function loadDay(d) {
+  if (!dayInflight[d]) dayInflight[d] = fetchDay(d).then(data => {
+    const at = Date.now(), final = dayIsFinal(d, at);
+    daySet(d, data, at, final);
+    if (final) dayDbPut(d, { at, data });
+  }).finally(() => { delete dayInflight[d]; });
+  return dayInflight[d];
+}
+// Garantit que les dates demandées sont dans statsCache. opts.force : dates à relire
+// quoi qu'il arrive ; opts.hard : tout relire sans passer par les caches (bouton ↻).
+// 12 requêtes en parallèle, les jours les plus récents d'abord.
+async function ensureDays(dates, opts = {}) {
+  const now = Date.now(), hard = !!opts.hard, force = opts.force || [];
+  const wanted = d => hard || force.includes(d) || dayStale(d, now);
+  let need = [...new Set(dates)].filter(wanted);
+  if (!hard) {
+    const ask = need.filter(d => !dayMeta[d] && !force.includes(d) && dayIsFinal(d, now));
+    if (ask.length) {
+      const hit = await dayDbGet(ask);
+      for (const d of ask) { const r = hit[d]; if (r && now - r.at < DAY_KEEP_MS) daySet(d, r.data, r.at, true); }
+      need = need.filter(wanted);
+    }
   }
+  need.sort().reverse();
+  let i = 0, done = 0, err = null;
+  const worker = async () => {
+    while (i < need.length && !err) {
+      const d = need[i++];
+      try { await loadDay(d); } catch (e) { err = err || e; }
+      done++;
+      if (opts.onProgress) opts.onProgress(done, need.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(12, need.length) }, worker));
+  if (err) throw err;
 }
 
 // Période affichée + référence de comparaison, avec leurs libellés.
@@ -2163,45 +2238,57 @@ function bilanNeeded(p) {
   return [...set].filter(d => !statsMinDate || d >= statsMinDate).sort();
 }
 
-async function loadStats(dateStr) {
+async function loadStats(dateStr, hard) {
   const today = todayFR();
   selectedDate = dateStr && dateStr <= today ? dateStr : today;
   // Plusieurs jours : jours COMPLETS uniquement (la journée en cours fausserait la comparaison)
   if (bilanDays > 1 && selectedDate >= today) selectedDate = prevDay(today);
   statsPage = 1;
   const req = ++bilanReq;
-  const sub = document.getElementById('bilan-sub');
-  const paint = () => {
-    const p = bilanPeriod();
-    document.getElementById('today-label').textContent = p.title;
-    renderBilanToolbar(p);
-    bilanNavState();
-    return p;
-  };
-  paint();
-  sub.textContent = 'Chargement…';
-  document.getElementById('bilan-body').innerHTML = '<div class="loading"><div class="spinner"></div> Chargement...</div>';
+  const p = bilanPeriod();
+  const sub = document.getElementById('bilan-sub'), body = document.getElementById('bilan-body');
+  document.getElementById('today-label').textContent = p.title;
+  renderBilanToolbar(p);
+  bilanNavState();
+  buildHistoryNav().then(() => { if (req === bilanReq) bilanNavState(); });
 
+  const days = bilanNeeded(p);
+  const core = dateRange(addDays(p.start, -1), p.end);       // de quoi classer les vidéos
+  const rest = days.filter(d => !core.includes(d));          // de quoi les comparer
+  const stale = d => hard || dayStale(d);
   try {
-    await buildHistoryNav();                 // borne basse (1 requête légère, une seule fois)
-    if (req !== bilanReq) return;
-    if (statsMinDate && selectedDate < statsMinDate) selectedDate = statsMinDate;
-    const p = paint();
-    const days = bilanNeeded(p);
-    const fresh = [today, prevDay(today)].filter(x => days.includes(x));
-    const [vids] = await Promise.all([
-      allVideos.length ? allVideos : sbGetAll('videos', 'order=added_at.desc'),
-      ensureDays(days, fresh, (done, total) => {
-        if (req === bilanReq && total > 16) sub.textContent = `Chargement… ${done}/${total} jours`;
-      })
-    ]);
-    if (req !== bilanReq) return;
-    bilan = computeBilan(p, vids);
-    renderBilan();
+    let vids = allVideos, twoSteps = false;
+    if (!vids.length || days.some(stale)) {
+      if (!vids.length || core.some(stale)) {
+        sub.textContent = 'Chargement…';
+        body.innerHTML = '<div class="loading"><div class="spinner"></div> Chargement...</div>';
+      }
+      const progress = (done, total) => {
+        const el = document.getElementById('bilan-wait');
+        if (req === bilanReq && el && total > 12) el.textContent = `${done}/${total} jours`;
+        else if (req === bilanReq && !el && total > 12) sub.textContent = `Chargement… ${done}/${total} jours`;
+      };
+      const [v] = await Promise.all([
+        vids.length ? vids : sbGetAll('videos', 'order=added_at.desc'),
+        ensureDays(core, { hard, onProgress: progress })
+      ]);
+      if (req !== bilanReq) return;
+      vids = v;
+      if (rest.some(stale)) {
+        // 1er temps : le classement s'affiche tout de suite ; les comparaisons suivent
+        bilan = computeBilan(p, vids, true);
+        renderBilan();
+        twoSteps = true;
+        await ensureDays(rest, { hard, onProgress: progress });
+        if (req !== bilanReq) return;
+      }
+    }
+    bilan = computeBilan(p, vids, false);
+    renderBilan(twoSteps);
   } catch (e) {
     if (req !== bilanReq) return;
     sub.textContent = 'Erreur de chargement';
-    document.getElementById('bilan-body').innerHTML = `<div class="empty-state"><div class="big">⚠️</div>Impossible de charger le bilan : ${esc(e.message)}<br><br><button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)">Réessayer</button></div>`;
+    body.innerHTML = `<div class="empty-state"><div class="big">⚠️</div>Impossible de charger le bilan : ${esc(e.message)}<br><br><button class="btn btn-ghost btn-sm" onclick="loadStats(selectedDate)">Réessayer</button></div>`;
   }
 }
 
@@ -2297,7 +2384,8 @@ function bilanNavState() {
   prev.setAttribute('aria-label', prev.title); next.setAttribute('aria-label', next.title);
 }
 
-function computeBilan(p, vids) {
+// partial = seuls les jours de la période sont chargés : classement oui, comparaisons non.
+function computeBilan(p, vids, partial) {
   const N = p.n;
   const win = dateRange(bilanWinStart(p), p.end);                            // jours affichés
   const perDays = dateRange(p.start, p.end);
@@ -2365,6 +2453,7 @@ function computeBilan(p, vids) {
 
   for (const r of rows) {
     r.share = total > 0 ? r.delta / total : 0;
+    if (partial) continue;
     if (r.isNew) { r.trend = 'new'; continue; }
     if (r.spike) { r.trend = 'spike'; continue; }
     if (r.refAvg === null) { r.trend = r.delta > 0 ? 'new' : null; continue; }
@@ -2385,7 +2474,7 @@ function computeBilan(p, vids) {
   const sumTop = n => ranked.slice(0, n).reduce((a, r) => a + r.delta, 0);
   const inRef = d => p.ref ? (d >= p.ref.start && d <= p.ref.end) : (d >= baseDays[0] && d < p.start);
   return {
-    p, date: p.end, isToday: p.isToday, n: N, rows, ranked, total, refTotal, yTotal, avg7Total, norm,
+    p, partial: !!partial, date: p.end, isToday: p.isToday, n: N, rows, ranked, total, refTotal, yTotal, avg7Total, norm,
     scanned: endSnap ? Object.keys(endSnap).length : 0,
     views: rows.reduce((a, r) => a + (r.total || 0), 0),
     online: rows.filter(r => !r.deleted).length,
@@ -2435,7 +2524,7 @@ function sparkSVG(vals, cls) {
   return `<svg class="bl-spark ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="currentColor"/></svg>`;
 }
 function thumbImg(id, cls) {
-  return `<img class="${cls}" loading="lazy" alt="" src="${ytThumb(id)}" onerror="this.style.visibility='hidden'">`;
+  return `<img class="${cls}" loading="lazy" decoding="async" alt="" src="${ytThumb(id, cls !== 'vd-thumb')}" onerror="this.style.visibility='hidden'">`;
 }
 
 const BILAN_SORTS = [
@@ -2443,8 +2532,9 @@ const BILAN_SORTS = [
   ['ref', 'Niveau de référence'], ['total', 'Vues totales'], ['title', 'Titre']
 ];
 
-function renderBilan() {
+function renderBilan(noAnim) {
   const b = bilan, p = b.p, N = p.n;
+  document.getElementById('bilan-body').classList.toggle('bl-noanim', !!noAnim);
   const sub = document.getElementById('bilan-sub');
   if (N === 1) {
     const weekday = new Date(p.end + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', timeZone: 'UTC' });
@@ -2465,7 +2555,12 @@ function renderBilan() {
   const chip = v => v === null ? '' : `<span class="bl-chip ${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${pctTxt(v)}</span>`;
   const vsR = b.refTotal > 0 ? Math.round((b.total / b.refTotal - 1) * 100) : null;
   let k1foot, k2;
-  if (b.isToday) {
+  if (b.partial) {
+    k1foot = N > 1 ? `soit ~${num(b.total / N)} par jour` : b.isToday ? 'journée en cours' : 'journée complète';
+    k2 = `<div class="dkpi-label">${b.isToday ? 'Avancement' : 'Évolution'} vs ${p.vs}</div>
+      <div class="dkpi-value" style="color:var(--text-muted)">…</div>
+      <div class="dkpi-foot">calcul en cours</div>`;
+  } else if (b.isToday) {
     const prog = b.refTotal > 0 ? Math.round(b.total / b.refTotal * 100) : null;
     k1foot = b.yTotal !== null ? `hier, journée complète : +${num(b.yTotal)}` : 'journée en cours';
     k2 = `<div class="dkpi-label">Avancement vs ${p.vs}</div>
@@ -2536,7 +2631,8 @@ function renderBilan() {
         </select>
       </div>
     </div>
-    <div class="bl-side">
+    <div class="bl-side">${b.partial ? `
+      <div class="card"><div class="loading"><div class="spinner"></div> Chargement des comparaisons… <span id="bilan-wait"></span></div></div>` : `
       <div class="card">
         <div class="card-head"><div class="card-title">Nouvelles vues · ${b.ctxDates.length} jours</div><span class="link-btn bl-hint" style="cursor:default">cliquer un jour pour l'ouvrir</span></div>
         <div class="bl-ctx-wrap"><canvas id="bilan-ctx-chart"></canvas></div>
@@ -2548,7 +2644,7 @@ function renderBilan() {
         <div class="bl-sec">En perte de vitesse</div>${downHtml}
         <div class="bl-note" style="padding-top:10px;">${note}</div>
       </div>
-      ${alertCard}
+      ${alertCard}`}
     </div>
   </div>`;
 
@@ -2674,7 +2770,7 @@ function renderStatsTable() {
         <div class="top-total">${r.deleted ? 'Supprimée · ' : ''}${share}${ref ? ' · ' + ref : ''}</div>
       </div>
       <div class="bl-rk-spark">${spark}</div>
-      <div class="bl-top-right"><div class="bl-top-delta ${r.delta > 0 ? '' : 'zero'}">${r.delta > 0 ? '+' + num(r.delta) : '0'}</div>${trendChip(r)}</div>
+      <div class="bl-top-right"><div class="bl-top-delta ${r.delta > 0 ? '' : 'zero'}">${r.delta > 0 ? '+' + num(r.delta) : '0'}</div>${b.partial ? '' : trendChip(r)}</div>
     </button>`;
   }).join('');
 
@@ -2893,6 +2989,7 @@ let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth(); // 0-based
 let statsAvailableDates = new Set();
 let statsMinDate = null;   // date du tout premier snapshot (borne basse de la navigation)
+try { statsMinDate = localStorage.getItem('xt_min_date') || null; } catch (e) { /* stockage indisponible */ }
 
 async function buildHistoryNav() {
   // statsAvailableDates sert UNIQUEMENT à surligner les jours du calendrier.
@@ -2906,7 +3003,7 @@ async function buildHistoryNav() {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
       });
       const rows = await r.json();
-      if (Array.isArray(rows) && rows.length) statsMinDate = rows[0].recorded_at;
+      if (Array.isArray(rows) && rows.length) { statsMinDate = rows[0].recorded_at; try { localStorage.setItem('xt_min_date', statsMinDate); } catch (e) { /* idem */ } }
     } catch (e) { /* surlignage calendrier seulement — non bloquant */ }
   }
   statsAvailableDates = new Set();
@@ -3339,28 +3436,13 @@ async function reloadStatsCache() {
   // plus d'offset profond ni de tri global sur ~150k lignes → plus de timeout
   // Supabase (HTTP 500) qui cassait la page quand l'historique grossit. Le coût
   // ne dépend plus de la taille totale de l'historique (toujours ~100 requêtes).
+  // Les jours déjà chargés (session ou visite précédente) ne sont pas retéléchargés.
   const WINDOW_DAYS = 100;
-  const dates = [];
-  for (let i = 0; i < WINDOW_DAYS; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    dates.push(d.toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }));
-  }
-
-  statsCache = {};
-  const dateSet = new Set();
-  let loaded = 0;
-  // vagues de 8 requêtes en parallèle
-  for (let i = 0; i < dates.length; i += 8) {
-    const wave = dates.slice(i, i + 8);
-    // fetchDay pagine par 1000 : au-delà de 1000 vidéos mesurées par jour, une
-    // requête unique serait tronquée en silence par PostgREST.
-    const results = await Promise.all(wave.map(fetchDay));
-    wave.forEach((dt, k) => {
-      const n = Object.keys(results[k]).length;
-      if (n) { statsCache[dt] = results[k]; dateSet.add(dt); loaded += n; }
-    });
-  }
+  const dates = []; let dt = todayFR();
+  for (let i = 0; i < WINDOW_DAYS; i++) { dates.push(dt); dt = prevDay(dt); }
+  await ensureDays(dates);
+  const dateSet = new Set(dates.filter(d => statsCache[d]));
+  const loaded = [...dateSet].reduce((n, d) => n + Object.keys(statsCache[d]).length, 0);
 
   allHistoryDates = [...dateSet].sort((a, b) => b.localeCompare(a));
   console.log(`[stats] chargé (fenêtre ${WINDOW_DAYS}j): ${loaded} lignes, ${allHistoryDates.length} dates`);
@@ -3649,21 +3731,14 @@ async function loadDashboard() {
     : '<div class="empty-state" style="padding:28px 10px;">Pas encore de nouvelles vues enregistrées aujourd' + String.fromCharCode(39) + 'hui.</div>';
   if (dashLoaded) return;
   dashLoaded = true;
-  const since = daysAgo(15);
-  // Tri stable (video_id en départage) : sans lui, l'ordre des lignes d'une même
-  // date n'est pas garanti entre deux pages OFFSET → une ligne peut revenir deux
-  // fois pendant qu'une autre est sautée. On indexe par video_id pour que tout
-  // doublon soit écrasé au lieu de gonfler le total du jour.
-  const dayCache = {}; // date -> { video_id: view_count }
-  let from = 0;
-  while (true) {
-    const batch = await sbGet('stats_history', 'select=video_id,view_count,recorded_at&recorded_at=gte.' + since + '&order=recorded_at.asc,video_id.asc&limit=1000&offset=' + from);
-    if (!batch || !batch.length) break;
-    batch.forEach(s => { (dayCache[s.recorded_at] = dayCache[s.recorded_at] || {})[s.video_id] = s.view_count; });
-    if (batch.length < 1000) break;
-    from += 1000;
-  }
-  const dates = Object.keys(dayCache).sort();
+  // 16 derniers jours, un filtre recorded_at=eq. par jour en parallèle (cache partagé
+  // avec Bilans et Statistiques) au lieu d'une pagination OFFSET à la suite.
+  const dashDays = []; let dd = today;
+  for (let i = 0; i < 16; i++) { dashDays.push(dd); dd = prevDay(dd); }
+  try { await ensureDays(dashDays); }
+  catch (e) { dashLoaded = false; console.error('[dashboard] graphique:', e); return; }
+  const dayCache = statsCache; // date -> { video_id: view_count }
+  const dates = dashDays.filter(d => dayCache[d]).sort();
   const raw = [];
   // Delta PAR VIDEO (intersection des 2 jours), comme la page Statistiques :
   // soustraire les totaux du jour fausse le chiffre quand des videos sont
@@ -3698,7 +3773,13 @@ async function loadDashboard() {
 
 // INIT
 twApply(twGet());
-(async () => { await loadVideos(); loadDashboard(); })();
+(async () => {
+  const pre = []; let d0 = todayFR();
+  for (let i = 0; i < 16; i++) { pre.push(d0); d0 = prevDay(d0); }
+  ensureDays(pre).catch(() => {});   // préchargement ; les erreurs sont gérées par les écrans
+  await loadVideos();
+  loadDashboard();
+})();
 </script>
 </body>
 </html>
